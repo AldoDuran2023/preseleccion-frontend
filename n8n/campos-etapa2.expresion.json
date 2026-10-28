@@ -1,0 +1,60 @@
+[
+  {
+    "fieldLabel": "Progreso",
+    "fieldType": "html",
+    "html": "<ul><li>Paso 1 · Tus datos</li><li>Paso 2 · Postulación</li></ul>"
+  },
+  {
+    "fieldLabel": "Convocatoria",
+    "fieldType": "dropdown",
+    "fieldOptions": {
+      "values": {{ $json.options.map(option => ({ "option": option })) }}
+    },
+    "requiredField": true
+  },
+  {
+    "fieldLabel": "Número de DNI",
+    "placeholder": "8 dígitos, sin espacios",
+    "requiredField": true
+  },
+  {
+    "fieldLabel": "Nombre completo",
+    "placeholder": "Como figura en tu DNI",
+    "requiredField": true
+  },
+  {
+    "fieldLabel": "Correo",
+    "fieldType": "email",
+    "placeholder": "ejemplo@correo.com",
+    "requiredField": true
+  },
+  {
+    "fieldLabel": "Teléfono",
+    "placeholder": "Ej. 987654321",
+    "requiredField": true
+  },
+  {
+    "fieldLabel": "CV",
+    "fieldType": "file",
+    "multipleFiles": false,
+    "acceptFileTypes": ".pdf",
+    "requiredField": true
+  },
+  {
+    "fieldLabel": "Aviso de privacidad",
+    "fieldType": "html",
+    "html": "<p>Antes de enviar, puedes leer cómo tratamos tus datos en la <a href=\"https://aleinxdot.github.io/alfalobo-cv/#privacidad\" target=\"_blank\" rel=\"noopener noreferrer\">Política de privacidad</a>.</p>"
+  },
+  {
+    "fieldLabel": "Consentimiento de tratamiento",
+    "fieldType": "checkbox",
+    "fieldOptions": {
+      "values": [
+        {
+          "option": "Acepto el tratamiento de mis datos personales para la preselección de personal y su envío a proveedores en el extranjero (OpenAI, Notion y Google), según la Política de Privacidad (v1.0)."
+        }
+      ]
+    },
+    "requiredField": true
+  }
+]

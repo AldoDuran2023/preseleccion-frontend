@@ -1,0 +1,379 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap');
+
+/* ── Tokens (misma paleta del sitio) ───────────────────────── */
+:root {
+  --font-family: 'Poppins', 'Segoe UI', sans-serif;
+  --color-background: #EEF3FB;
+  --color-card-bg: #FFFFFF;
+  --color-card-border: #D6E0F0;
+  --color-card-shadow: rgba(31, 58, 138, 0.12);
+  --color-header: #14285F;
+  --color-header-subtext: #5B6B8C;
+  --color-label: #1F2F57;
+  --color-input-border: #C5D2E8;
+  --color-input-text: #1F2F57;
+  --color-focus-border: #2F5FD0;
+  --color-submit-btn-bg: #1F3A8A;
+  --color-submit-btn-text: #FFFFFF;
+  --color-required: #D64545;
+  --color-error: #D64545;
+  --border-radius-card: 16px;
+  --border-radius-input: 10px;
+  --font-size-header: 22px;
+  --font-size-label: 13px;
+  --font-size-input: 14px;
+}
+
+body {
+  background:
+    radial-gradient(800px 380px at 85% -8%, rgba(47, 95, 208, 0.18), transparent 65%),
+    linear-gradient(160deg, #EEF3FB 0%, #DCE7F8 100%) fixed;
+  font-family: var(--font-family);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Color de texto explícito (evita texto oscuro por defecto sobre fondo oscuro) */
+body, label, legend, li, td, th { color: var(--color-label); }
+h1, h2, h3 { color: var(--color-header); }
+strong, b { color: var(--color-header); font-weight: 600; }
+
+/* ── Tarjeta ───────────────────────────────────────────────── */
+.card, form {
+  border-top: 6px solid #1F3A8A;
+  box-shadow: 0 12px 32px var(--color-card-shadow), 0 2px 6px rgba(31, 58, 138, 0.08);
+  animation: alfa-rise .45s ease-out both;
+}
+
+@keyframes alfa-rise {
+  from { opacity: 0; transform: translateY(14px); }
+}
+
+/* ── Cabecera ──────────────────────────────────────────────── */
+h1, h2 { font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; }
+
+.form-description, .form-header p {
+  color: var(--color-header-subtext);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.form-description a, .form-header a, .card a, form a {
+  color: #2F5FD0;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.form-description a:hover { color: #1F3A8A; }
+
+/* Indicador de pasos: usa <ol> dentro de la descripción (n8n elimina las clases) */
+ol, ul {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+ol li, ul li {
+  flex: 1;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #E3ECFC;
+  color: #1F3A8A;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+}
+ol li:first-child, ul li:last-child {
+  background: linear-gradient(135deg, #1F3A8A, #2F5FD0);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+/* ── Campos ────────────────────────────────────────────────── */
+/* La etiqueta conserva su color; solo el asterisco va en rojo */
+label, label.form-required { font-size: 12.5px; margin: 0 0 2px; line-height: 1.3; font-weight: 500; color: var(--color-label) !important; }
+label.form-required::after, label .required { color: var(--color-required) !important; font-weight: 600; }
+
+/* Menos aire entre campos para evitar un scroll interminable */
+.form-group, .form-field { margin-bottom: 6px !important; }
+.form-group:has(input[type="checkbox"]) { margin-top: 10px !important; margin-bottom: 4px !important; }
+h1 { margin: 0 0 4px; }
+form p + .form-group, form p + div { margin-top: 8px; }
+
+/* Formulario más ancho y con menos relleno */
+.card, form { max-width: 760px !important; width: calc(100% - 24px) !important; margin-left: auto !important; margin-right: auto !important; }
+.card { padding: 14px 28px 18px !important; }
+@media (max-width: 480px) { .card { padding: 16px 16px 20px !important; } }
+.error-hint:empty, .form-error:empty { display: none; }
+
+input, select, textarea {
+  min-height: 36px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  font-size: 13.5px;
+  background-color: #F9FBFF;
+  border: 1.5px solid var(--color-input-border);
+  border-radius: var(--border-radius-input);
+  color: var(--color-input-text);
+  transition: border-color .2s, box-shadow .2s, background-color .2s;
+}
+
+input::placeholder, textarea::placeholder { color: #8A98B5; }
+
+input:hover:not(:focus), select:hover:not(:focus), textarea:hover:not(:focus) {
+  border-color: #9FB4DB;
+}
+
+input:focus, select:focus, textarea:focus {
+  background-color: #FFFFFF;
+  border-color: var(--color-focus-border);
+  box-shadow: 0 0 0 4px rgba(47, 95, 208, 0.15);
+  outline: none;
+}
+
+/* Error: solo después de que el usuario interactúa */
+input:user-invalid, select:user-invalid, textarea:user-invalid {
+  border-color: var(--color-error);
+  background-color: #FFF8F8;
+}
+input:user-invalid:focus { box-shadow: 0 0 0 4px rgba(214, 69, 69, 0.15); }
+
+.error-hint, .form-error { color: var(--color-error); font-size: 13px; font-weight: 500; }
+
+select {
+  appearance: none;
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%231F3A8A' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat !important;
+  background-position: right 14px center !important;
+  background-size: 16px !important;
+}
+
+textarea { min-height: 84px; resize: vertical; }
+
+/* Casillas y opciones */
+input[type="checkbox"], input[type="radio"] {
+  min-height: 0;
+  width: 20px;
+  height: 20px;
+  accent-color: #2F5FD0;
+  cursor: pointer;
+}
+
+/* Archivo (CV) */
+input[type="file"] {
+  padding: 8px 12px;
+  background: #F2F6FD;
+  border: 2px dashed #9FB4DB;
+  cursor: pointer;
+}
+input[type="file"]:hover { border-color: #2F5FD0; background: #EAF1FC; }
+input[type="file"]::file-selector-button {
+  margin-right: 14px;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 8px;
+  background: #1F3A8A;
+  color: #FFFFFF;
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background .15s;
+}
+input[type="file"]::file-selector-button:hover { background: #2F5FD0; }
+
+/* ── Botón ─────────────────────────────────────────────────── */
+button[type="submit"], .form-submit-button {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 20px;
+  font-family: var(--font-family);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-submit-btn-text);
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #1F3A8A, #2F5FD0);
+  cursor: pointer;
+  transition: transform .15s, box-shadow .15s, opacity .15s;
+}
+
+button[type="submit"]:hover, .form-submit-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(31, 58, 138, 0.28);
+}
+button[type="submit"]:active, .form-submit-button:active { transform: translateY(0); box-shadow: none; }
+button[type="submit"]:focus-visible, .form-submit-button:focus-visible {
+  outline: 3px solid #2F5FD0;
+  outline-offset: 3px;
+}
+button[type="submit"]:disabled, .form-submit-button:disabled { opacity: .6; cursor: not-allowed; transform: none; box-shadow: none; }
+
+/* ── Aviso de privacidad: <blockquote> dentro de la descripción ── */
+blockquote {
+  position: relative;
+  margin: 12px 0 4px;
+  padding: 14px 16px 14px 62px;
+  background: #EEF4FF;
+  border: 1px solid #D6E0F0;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.55;
+  text-align: left;
+  color: #1F2F57;
+}
+blockquote::before {
+  content: '';
+  position: absolute;
+  left: 16px;
+  top: 14px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #2F5FD0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E") center / 18px no-repeat;
+}
+blockquote strong { display: block; margin-bottom: 2px; color: #14285F; }
+
+/* ══ Etapa 2: formulario de postulación ══════════════════════ */
+
+/* Paso ya completado (primer elemento de la lista de la etapa 2) */
+ul li:first-child::before { content: '✓ '; font-weight: 600; }
+
+/* Encabezados de sección (campos HTML con <h3>) */
+h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0 4px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--color-card-border);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--color-header);
+}
+h3::before {
+  content: '';
+  flex: none;
+  width: 4px;
+  height: 18px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #1F3A8A, #2F5FD0);
+}
+h3 + p, .ayuda { margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: var(--color-header-subtext); }
+
+/* Casillas: caja propia y fila de consentimiento como tarjeta pulsable */
+input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  border: 2px solid #9FB4DB;
+  border-radius: 6px;
+  background-color: #FFFFFF;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 12px;
+  cursor: pointer;
+  vertical-align: middle;
+}
+input[type="checkbox"]:checked {
+  border-color: #2F5FD0;
+  background-color: #2F5FD0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+}
+label:has(> input[type="checkbox"]), div:has(> input[type="checkbox"]) {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 8px 10px;
+  background-color: #F9FBFF;
+  border: 1.5px solid var(--color-input-border);
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: border-color .2s, background-color .2s;
+}
+label:has(> input[type="checkbox"]):hover, div:has(> input[type="checkbox"]):hover { border-color: #9FB4DB; }
+label:has(> input[type="checkbox"]:checked), div:has(> input[type="checkbox"]:checked) {
+  background-color: #EEF4FF;
+  border-color: var(--color-focus-border);
+}
+
+/* Texto breve de ayuda dentro de campos HTML */
+form p { margin: 0; font-size: 12px; line-height: 1.45; color: var(--color-header-subtext); }
+
+/* ── Móvil ─────────────────────────────────────────────────── */
+@media (max-width: 480px) {
+  ol li, ul li { font-size: 11px; padding: 7px 6px; }
+  .card, form { border-radius: 14px; }
+}
+
+/* ── Accesibilidad: sin animaciones si el usuario lo pide ──── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  button[type="submit"]:hover, .form-submit-button:hover { transform: none; }
+}
+
+/* ── Opcional: modo oscuro (igual que el sitio). Bórralo si no lo quieres ── */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-background: #0B1220;
+    --color-card-bg: #111B30;
+    --color-card-border: #22304D;
+    --color-card-shadow: rgba(0, 0, 0, 0.55);
+    --color-header: #E6ECFA;
+    --color-header-subtext: #9AA8C7;
+    --color-label: #E6ECFA;
+    --color-input-border: #2E3F63;
+    --color-input-text: #E6ECFA;
+    --color-focus-border: #6C97F2;
+    --color-error: #F27C7C;
+    --color-required: #F58E8E;
+    color-scheme: dark;
+  }
+  body { background: linear-gradient(165deg, #12307A 0%, #0A1530 40%, #03060D 100%) fixed; }
+  .card, form { background: #111B30; border-top-color: #3B6FE0; }
+
+  /* !important: n8n define sus propios fondos con más especificidad */
+  input:not([type="checkbox"]), select, textarea {
+    background-color: #0E1729 !important;
+    color: #E6ECFA !important;
+    border-color: #2E3F63 !important;
+  }
+  input:not([type="checkbox"]):focus, select:focus, textarea:focus {
+    background-color: #0B1220 !important;
+    border-color: #6C97F2 !important;
+    box-shadow: 0 0 0 4px rgba(108, 151, 242, 0.25);
+  }
+  input:user-invalid, select:user-invalid, textarea:user-invalid { background-color: #2A1518 !important; border-color: #F27C7C !important; }
+  input::placeholder, textarea::placeholder { color: #8FA0C4 !important; opacity: 1; }
+  input[type="file"] { background-color: #14223F !important; border-color: #3B5A96 !important; }
+  input[type="file"]:hover { background-color: #1B2B4D !important; border-color: #6C97F2 !important; }
+  input[type="file"]::file-selector-button { background: #3B6FE0; color: #FFFFFF; }
+  input[type="file"]::file-selector-button:hover { background: #6C97F2; color: #0B1220; }
+  select option { background: #0E1729; color: #E6ECFA; }
+  select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239CC0FF' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important; }
+
+  input[type="checkbox"] { background-color: #0E1729; border-color: #5B78B8; }
+  input[type="checkbox"]:checked { background-color: #3B6FE0; border-color: #3B6FE0; }
+  label:has(> input[type="checkbox"]), div:has(> input[type="checkbox"]) { background-color: #0E1729; }
+  label:has(> input[type="checkbox"]:checked), div:has(> input[type="checkbox"]:checked) { background-color: #14223F; border-color: #6C97F2; }
+
+  strong, b { color: #FFFFFF; }
+  .form-description, .form-header p { color: #B8C4E0; }
+  form p { color: #B8C4E0; }
+  .form-description a, .form-header a, .card a, form a { color: #9CC0FF; }
+  .error-hint, .form-error { color: #F58E8E; }
+  ol li, ul li { background: #1B2B4D; color: #B4CBF7; }
+  ol li:first-child, ul li:last-child { background: linear-gradient(135deg, #2A55C4, #3A68DA); color: #FFFFFF; }
+  ul li:first-child::before { color: #9CC0FF; }
+  h3::before { background: linear-gradient(180deg, #3B6FE0, #6C97F2); }
+  blockquote { background: #14223F; border-color: #22304D; color: #E6ECFA; }
+}

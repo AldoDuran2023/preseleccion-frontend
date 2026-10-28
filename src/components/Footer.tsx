@@ -1,3 +1,7 @@
+import { POLICY_VERSION } from '../lib/env';
+
+const LINK = 'inline-flex min-h-11 items-center px-2 font-medium text-onbg underline';
+
 export function Footer() {
   return (
     <footer className="border-t border-line bg-footer py-7 text-center text-sm text-onbg">
@@ -5,6 +9,15 @@ export function Footer() {
         <p>
           <strong>Escuadrón Alfa Lobo</strong> · Universidad Nacional Santiago Antúnez de Mayolo (UNASAM)
         </p>
+        <nav aria-label="Información legal" className="mt-2 flex flex-wrap items-center justify-center gap-x-3">
+          <a className={LINK} href="#privacidad">
+            Política de privacidad
+          </a>
+          <a className={LINK} href="#derechos">
+            Ejercer mis derechos (ARCO)
+          </a>
+        </nav>
+        <p className="mt-1 text-xs text-onbg-muted">Versión de la política: {POLICY_VERSION}</p>
         <p className="mt-1 text-xs text-onbg-muted">© {new Date().getFullYear()} Alfa Lobo – Preselección de postulantes</p>
       </div>
     </footer>

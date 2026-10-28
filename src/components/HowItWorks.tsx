@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useInView } from '../hooks/useInView';
+import { PrivacyNotice } from './PrivacyNotice';
 import { Reveal } from './Reveal';
 
 const svg = (children: ReactNode) => (
@@ -82,7 +83,7 @@ export function HowItWorks() {
         </ol>
 
         <Reveal as="aside" delay={100}>
-          <div aria-label="Recomendaciones importantes" role="note" className="overflow-hidden rounded-card border border-line border-l-4 border-l-notice-line bg-card shadow-card">
+          <div aria-label="Recomendaciones importantes" role="note" className="overflow-hidden rounded-card border border-line bg-card shadow-card">
             <div className="flex items-center gap-3 border-b border-line bg-notice px-6 py-4">
               <span className="grid size-10 flex-none place-items-center rounded-full bg-notice-line text-white">{ICONS.info}</span>
               <div>
@@ -103,6 +104,10 @@ export function HowItWorks() {
               ))}
             </ul>
           </div>
+        </Reveal>
+
+        <Reveal className="mt-8">
+          <PrivacyNotice />
         </Reveal>
       </div>
     </section>

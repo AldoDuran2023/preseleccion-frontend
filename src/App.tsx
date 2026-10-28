@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ArcoSection } from './components/ArcoSection';
 import { CursorGlow } from './components/CursorGlow';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
@@ -7,13 +8,16 @@ import { HowItWorks } from './components/HowItWorks';
 import { OfferDetail } from './components/OfferDetail';
 import { OfferListItem } from './components/OfferListItem';
 import { OfferSheet } from './components/OfferSheet';
+import { PrivacyPolicy } from './components/PrivacyPolicy';
 import { SearchBar } from './components/SearchBar';
 import { Skeleton, SkeletonDetail } from './components/Skeleton';
 import { StateBox } from './components/StateBox';
 import { useConvocatorias } from './hooks/useConvocatorias';
 import { useDebouncedValue } from './hooks/useDebouncedValue';
+import { useHashRoute } from './hooks/useHashRoute';
 import { useMediaQuery } from './hooks/useMediaQuery';
 import { FORM_URL } from './lib/env';
+import { LAW_LINE } from './content/privacidad';
 import { filterConvocatorias } from './lib/filterConvocatorias';
 
 const LAYOUT = 'mt-5 grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)]';
@@ -28,6 +32,17 @@ export default function App() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const debouncedQuery = useDebouncedValue(query, 200);
   const isDesktop = useMediaQuery('(min-width: 1024px)');
+  const route = useHashRoute();
+  const prevRoute = useRef(route);
+
+  // Al cambiar de vista el navegador no sabe a dónde ir: la página principal sigue montada (oculta) para conservar búsqueda y filtros.
+  useEffect(() => {
+    if (prevRoute.current === route) return;
+    prevRoute.current = route;
+    const target = route === 'home' ? document.getElementById(window.location.hash.slice(1)) : null;
+    if (target) target.scrollIntoView();
+    else window.scrollTo(0, 0);
+  }, [route]);
 
   const estados = useMemo(() => [...new Set(items.map((i) => i.estado))], [items]);
   const estado = estados.includes(estadoSel) ? estadoSel : '';
@@ -55,7 +70,7 @@ export default function App() {
     <>
       <CursorGlow />
       <Header />
-      <main>
+      <main hidden={route !== 'home'}>
         <Hero status={status} count={items.length} />
 
         <section id="convocatorias" className="pt-10 pb-16" aria-labelledby="conv-title">
@@ -63,6 +78,12 @@ export default function App() {
             <h2 id="conv-title" className="mb-5 text-[clamp(1.5rem,3vw,2rem)] text-onbg">
               Convocatorias
             </h2>
+            <p className="-mt-3 mb-5 text-sm text-onbg-muted">
+              {LAW_LINE}.{' '}
+              <a className="font-medium text-onbg underline" href="#privacidad">
+                Política de privacidad
+              </a>
+            </p>
 
             <SearchBar
               query={query}
@@ -197,6 +218,16 @@ export default function App() {
 
         <HowItWorks />
       </main>
+      {route === 'privacidad' && (
+        <main>
+          <PrivacyPolicy />
+        </main>
+      )}
+      {route === 'derechos' && (
+        <main>
+          <ArcoSection />
+        </main>
+      )}
       <Footer />
 
       {!isDesktop && sheetOpen && selected && (

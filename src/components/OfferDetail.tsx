@@ -1,15 +1,20 @@
+import { useState } from 'react';
 import type { Convocatoria } from '../types/convocatoria';
+import { PrivacyModal } from './PrivacyModal';
 import { RequirementList } from './RequirementList';
 
 const BADGE = 'rounded-full px-2.5 py-0.5 text-xs font-semibold';
 
 export function ApplyButton({ puesto, formUrl }: { puesto: string; formUrl: string }) {
+  const [open, setOpen] = useState(false);
   if (!formUrl) return <p className="text-sm text-danger">El formulario aún no está configurado.</p>;
   return (
-    <a className="btn btn-primary w-full text-center" href={formUrl} target="_blank" rel="noopener noreferrer">
-      Postular a {puesto}
-      <span className="sr-only"> (se abre en una pestaña nueva)</span>
-    </a>
+    <>
+      <button type="button" className="btn btn-primary w-full text-center" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        Postular a {puesto}
+      </button>
+      {open && <PrivacyModal puesto={puesto} formUrl={formUrl} onClose={() => setOpen(false)} />}
+    </>
   );
 }
 

@@ -17,7 +17,7 @@ npm run dev            # http://localhost:5173
 | `npm run dev` | Servidor de desarrollo |
 | `npm run build` | Typecheck + build de producción en `dist/` |
 | `npm run preview` | Sirve el build localmente |
-| `npm test` | Pruebas Vitest (normalizador de Notion) |
+| `npm test` | Pruebas Vitest (normalizador, modal de privacidad, pie y política) |
 
 ## Variables de entorno
 
@@ -26,12 +26,29 @@ npm run dev            # http://localhost:5173
 | `VITE_N8N_WEBHOOK_URL` | Webhook GET de n8n que devuelve las filas de Notion |
 | `VITE_N8N_FORM_URL` | Formulario de n8n al que apunta "Postular" |
 | `VITE_BASE` | Ruta base del sitio (`/` por defecto; `/<repo>/` en GitHub Pages) |
+| `VITE_N8N_ARCO_FORM_URL` | Formulario n8n «Solicitud de derechos ARCO» |
+| `VITE_POLICY_VERSION` | Versión de la política que se muestra (por defecto `v1.0`) |
+| `VITE_CONTACT_EMAIL` | Correo de contacto del titular del banco de datos |
+| `VITE_RETENTION_MONTHS` | Meses de conservación que se indican en los avisos (por defecto `6`) |
+
+## Privacidad (Ley N.° 29733 y D.S. N.° 016-2024-JUS)
+
+> **El consentimiento legal se recoge en el formulario de n8n; este sitio solo informa.**
+
+- `#privacidad`: política de privacidad (enlazable desde el formulario de n8n como `https://<dominio>/#privacidad`).
+- `#derechos`: derechos ARCO, con botón al formulario `VITE_N8N_ARCO_FORM_URL` y alternativa por correo.
+- Aviso «Antes de postular», enlaces y versión en el pie, y un modal que aparece siempre antes de abrir el formulario de postulación (no se guarda nada en el navegador).
+- Los textos legales están en `src/content/privacidad.ts`; edítalos ahí y actualiza `LAST_UPDATED` y `VITE_POLICY_VERSION`.
+- Es un proyecto académico con datos ficticios, y así lo indica la política. El sitio no usa cookies ni analíticas; solo guarda el tema en `localStorage` (`alfalobo-theme`).
+- La navegación entre vistas usa el hash de la URL (sin router), por lo que funciona en GitHub Pages sin configuración extra.
 
 ## Estructura
 
 ```
 src/
-  components/   Header, Hero, SearchBar, OfferCard, RequirementList, StateBox, Skeleton, ThemeToggle, HowItWorks, Footer
+  components/   Header, Hero, SearchBar, OfferCard, RequirementList, StateBox, Skeleton, ThemeToggle, HowItWorks, Footer,
+                PrivacyPolicy, PrivacyNotice, PrivacyModal, ArcoSection
+  content/      privacidad.ts (textos legales)
   hooks/        useConvocatorias, useDebouncedValue, useTheme
   lib/          normalizeNotionItems (+ tests), filterConvocatorias, env
   types/        convocatoria.ts
