@@ -35,6 +35,8 @@ Config comes from `.env` (copy `.env.example`; `.env` is gitignored): `VITE_N8N_
 
 Textos legales centralizados en `src/content/privacidad.ts`; las variables `VITE_N8N_ARCO_FORM_URL`, `VITE_POLICY_VERSION`, `VITE_CONTACT_EMAIL`, `VITE_RETENTION_MONTHS` se leen en `lib/env.ts`. Sin router: `hooks/useHashRoute` muestra `PrivacyPolicy` (`#privacidad`, `#privacidad-*`) o `ArcoSection` (`#derechos`); la página principal sigue montada pero `hidden` para conservar filtros. El consentimiento real vive en el formulario de n8n; `ApplyButton` abre `PrivacyModal` (portal, captura Esc/Tab para no activar el trap de `OfferSheet`) y solo `window.open` al pulsar «Continuar». Tests de componentes usan `// @vitest-environment jsdom` por archivo.
 
+**Formulario propio (rama `feature_form`):** con `VITE_N8N_APPLY_URL`, `ApplyButton` → `PrivacyModal` (`onContinue`) navega a `#postular?c=<puesto>` y `components/ApplyForm` valida (`lib/applyForm.ts`) y hace POST multipart al webhook de n8n (`n8n/flujo-v8-webhook.json`); los nombres de campo deben coincidir con los que lee el flujo. Sin esa variable se usa el formulario de n8n (`FORM_URL`).
+
 ## Tailwind v4 gotchas
 
 - `container` is a built-in Tailwind utility that overrides custom CSS of the same name; the page width wrapper is therefore `.page-wrap` (defined in `index.css`, with responsive side margins). Don't rename it back.

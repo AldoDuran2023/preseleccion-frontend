@@ -15,7 +15,7 @@ export interface PolicySection {
 export const LAW_LINE = 'Tus datos se tratan según la Ley N.° 29733';
 export const ACADEMIC_NOTICE = 'Proyecto académico: se usan datos de prueba de personas ficticias';
 export const CONSENT_NOTE =
-  'El consentimiento legal se otorga en el formulario de postulación, marcando la casilla de consentimiento. Este sitio solo te informa.';
+  'El consentimiento se otorga en el formulario de postulación, marcando la casilla de consentimiento.';
 
 /** Fecha de la última actualización de los textos (AAAA-MM-DD). */
 export const LAST_UPDATED = '2026-10-27';
@@ -75,7 +75,7 @@ export function policySections(retentionMonths: string): PolicySection[] {
       title: 'Base de legitimación',
       lead: 'Tratamos tus datos porque tú nos lo permites en el formulario.',
       paragraphs: [
-        'Tratamos tus datos con tu consentimiento informado, expreso e inequívoco, que das en el formulario de postulación marcando la casilla de consentimiento. Este sitio web solo te informa; no recoge el consentimiento.',
+        'Tratamos tus datos con tu consentimiento informado, expreso e inequívoco, que das en el formulario de postulación marcando la casilla de consentimiento.',
       ],
     },
     {
@@ -175,7 +175,7 @@ export const NOTICE_SUBTITLE = 'Lo esencial antes de enviar tu postulación. El 
 export const NOTICE_STEPS = [
   'Elige el puesto y pulsa «Postular».',
   'Lee el resumen que te mostramos y continúa.',
-  'Da tu consentimiento en el formulario.',
+  'Completa el formulario y marca la casilla de consentimiento.',
 ];
 
 export const NOTICE_TITLE = 'Antes de postular: tus datos personales';

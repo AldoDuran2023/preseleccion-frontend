@@ -39,6 +39,6 @@ describe('PrivacyModal', () => {
   it('enlaza a la política y aclara dónde se da el consentimiento', () => {
     render(<PrivacyModal puesto="Analista" formUrl={URL_FORM} onClose={() => {}} />);
     expect(screen.getByRole('link', { name: /política de privacidad/i }).getAttribute('href')).toBe('#privacidad');
-    expect(screen.getByText(/consentimiento legal se otorga en el formulario/i)).toBeTruthy();
+    expect(screen.getByText(/el consentimiento se otorga en el formulario/i)).toBeTruthy();
   });
 });

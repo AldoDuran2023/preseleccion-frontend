@@ -6,11 +6,13 @@ import { RETENTION_MONTHS } from '../lib/env';
 interface Props {
   puesto: string;
   formUrl: string;
+  /** Si se indica, «Continuar» llama a esta función en vez de abrir `formUrl` en otra pestaña. */
+  onContinue?: () => void;
   onClose: () => void;
 }
 
 /** Resumen del tratamiento de datos antes de abrir el formulario. Se muestra siempre; no guarda nada. */
-export function PrivacyModal({ puesto, formUrl, onClose }: Props) {
+export function PrivacyModal({ puesto, formUrl, onContinue, onClose }: Props) {
   const panel = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -51,7 +53,8 @@ export function PrivacyModal({ puesto, formUrl, onClose }: Props) {
   }, []);
 
   const proceed = () => {
-    window.open(formUrl, '_blank', 'noopener,noreferrer');
+    if (onContinue) onContinue();
+    else window.open(formUrl, '_blank', 'noopener,noreferrer');
     onClose();
   };
 

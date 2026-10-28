@@ -159,6 +159,16 @@
     background-image: var(--bg-image);
     background-attachment: fixed;
   }
+  /* El pie queda abajo aunque la página sea corta (p. ej. la confirmación de postulación) */
+  #root {
+    @apply flex min-h-dvh flex-col;
+  }
+  #root > main {
+    flex: 1 0 auto;
+  }
+  #root > footer {
+    margin-top: auto;
+  }
   h1,
   h2,
   h3 {

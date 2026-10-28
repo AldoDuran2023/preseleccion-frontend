@@ -26,6 +26,7 @@ npm run dev            # http://localhost:5173
 | `VITE_N8N_WEBHOOK_URL` | Webhook GET de n8n que devuelve las filas de Notion |
 | `VITE_N8N_FORM_URL` | Formulario de n8n al que apunta "Postular" |
 | `VITE_BASE` | Ruta base del sitio (`/` por defecto; `/<repo>/` en GitHub Pages) |
+| `VITE_N8N_APPLY_URL` | Webhook POST de n8n que recibe la postulación (formulario propio en `#postular`). Vacío = «Postular» abre el formulario de n8n |
 | `VITE_N8N_ARCO_FORM_URL` | Formulario n8n «Solicitud de derechos ARCO» |
 | `VITE_POLICY_VERSION` | Versión de la política que se muestra (por defecto `v1.0`) |
 | `VITE_CONTACT_EMAIL` | Correo de contacto del titular del banco de datos |
@@ -33,7 +34,7 @@ npm run dev            # http://localhost:5173
 
 ## Privacidad (Ley N.° 29733 y D.S. N.° 016-2024-JUS)
 
-> **El consentimiento legal se recoge en el formulario de n8n; este sitio solo informa.**
+> **El consentimiento legal se recoge en el formulario de postulación** (`#postular` si hay `VITE_N8N_APPLY_URL`; si no, en el formulario de n8n, y entonces este sitio solo informa).
 
 - `#privacidad`: política de privacidad (enlazable desde el formulario de n8n como `https://<dominio>/#privacidad`).
 - `#derechos`: derechos ARCO, con botón al formulario `VITE_N8N_ARCO_FORM_URL` y alternativa por correo.
@@ -69,3 +70,9 @@ Publica el contenido de `dist/` (por ejemplo con GitHub Actions o la rama `gh-pa
 
 - El Webhook GET debe estar **Active** y responder con **Respond to Webhook** devolviendo JSON.
 - En el nodo Webhook → **Options → Allowed Origins (CORS)** agrega el dominio donde publiques el frontend y `http://localhost:5173` para desarrollo; si no, el navegador bloqueará la petición.
+
+## Formulario de postulación propio (`#postular`)
+
+Con `VITE_N8N_APPLY_URL` definido, «Postular a {puesto}» muestra el resumen de privacidad y abre un formulario del sitio con la convocatoria ya elegida; envía `multipart/form-data` (campos `Convocatoria`, `Número de DNI`, `Nombre completo`, `Correo`, `Teléfono`, `CV`, `Consentimiento`, `Versión de la política`, y el campo trampa `website`) y espera JSON `{status: 'ok' | 'duplicate' | 'error', message}`.
+
+El flujo de n8n que lo recibe está en `n8n/flujo-v8-webhook.json` (Webhook POST `postular` → valida → mismo flujo de IA/Notion/Drive → responde JSON). Importa el JSON como workflow nuevo, **desactiva el v7** (comparten la ruta `convocatorias-activas`), revisa las credenciales y activa el v8. Para volver atrás basta con dejar `VITE_N8N_APPLY_URL` vacío y reactivar el v7.

@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import type { Convocatoria } from '../types/convocatoria';
+import { applyHash } from '../hooks/useHashRoute';
+import { APPLY_URL } from '../lib/env';
 import { PrivacyModal } from './PrivacyModal';
 import { RequirementList } from './RequirementList';
 
@@ -7,13 +9,20 @@ const BADGE = 'rounded-full px-2.5 py-0.5 text-xs font-semibold';
 
 export function ApplyButton({ puesto, formUrl }: { puesto: string; formUrl: string }) {
   const [open, setOpen] = useState(false);
-  if (!formUrl) return <p className="text-sm text-danger">El formulario aún no está configurado.</p>;
+  if (!formUrl && !APPLY_URL) return <p className="text-sm text-danger">El formulario aún no está configurado.</p>;
   return (
     <>
       <button type="button" className="btn btn-primary w-full text-center" aria-haspopup="dialog" onClick={() => setOpen(true)}>
         Postular a {puesto}
       </button>
-      {open && <PrivacyModal puesto={puesto} formUrl={formUrl} onClose={() => setOpen(false)} />}
+      {open && (
+        <PrivacyModal
+          puesto={puesto}
+          formUrl={formUrl}
+          onContinue={APPLY_URL ? () => (window.location.hash = applyHash(puesto)) : undefined}
+          onClose={() => setOpen(false)}
+        />
+      )}
     </>
   );
 }

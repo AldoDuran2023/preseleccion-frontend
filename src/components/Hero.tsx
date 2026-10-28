@@ -1,4 +1,4 @@
-import { FORM_URL } from '../lib/env';
+import { applyLinkProps } from '../lib/applyLink';
 import type { LoadStatus } from '../types/convocatoria';
 
 interface Props {
@@ -7,6 +7,7 @@ interface Props {
 }
 
 export function Hero({ status, count }: Props) {
+  const link = applyLinkProps();
   let indicator: string;
   if (status === 'loading') indicator = 'Consultando convocatorias…';
   else if (status === 'error') indicator = 'No se pudo consultar las convocatorias';
@@ -27,8 +28,8 @@ export function Hero({ status, count }: Props) {
         </p>
         <div className="flex flex-wrap justify-center gap-3">
           <a className="btn btn-light" href="#convocatorias">Ver convocatorias</a>
-          {FORM_URL && (
-            <a className="btn btn-outline" href={FORM_URL} target="_blank" rel="noopener noreferrer">
+          {link && (
+            <a className="btn btn-outline" {...link}>
               Ir al formulario
             </a>
           )}

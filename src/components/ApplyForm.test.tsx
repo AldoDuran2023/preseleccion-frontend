@@ -1,0 +1,65 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Convocatoria } from '../types/convocatoria';
+
+const conv = (puesto: string, estado = 'Activa'): Convocatoria => ({ key: puesto, idConvocatoria: puesto, puesto, estado, descripcion: '', obligatorios: [], deseables: [] });
+const items = [conv('Analista'), conv('Diseñador'), conv('Antiguo', 'Cerrada')];
+
+async function load() {
+  vi.stubEnv('VITE_N8N_APPLY_URL', 'https://n8n.example/webhook/postular');
+  vi.resetModules();
+  return (await import('./ApplyForm')).ApplyForm;
+}
+
+beforeEach(() => {
+  window.location.hash = '#postular?c=Diseñador';
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
+
+describe('ApplyForm', () => {
+  it('preselecciona la convocatoria elegida y solo ofrece las activas', async () => {
+    const ApplyForm = await load();
+    render(<ApplyForm items={items} status="success" onRetry={() => {}} />);
+    const select = screen.getByLabelText('Convocatoria') as HTMLSelectElement;
+    expect(select.value).toBe('Diseñador');
+    expect([...select.options].map((o) => o.value)).toEqual(['', 'Analista', 'Diseñador']);
+  });
+
+  it('no envía nada si hay errores y los muestra', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const ApplyForm = await load();
+    render(<ApplyForm items={items} status="success" onRetry={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar postulación' }));
+    expect(await screen.findByText('El DNI debe tener 8 dígitos.')).toBeTruthy();
+    expect(screen.getByText(/debes aceptar el tratamiento/i)).toBeTruthy();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('envía la postulación al webhook y muestra la confirmación', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ status: 'ok', message: 'Registrada' }) });
+    vi.stubGlobal('fetch', fetchMock);
+    window.scrollTo = vi.fn();
+    const ApplyForm = await load();
+    render(<ApplyForm items={items} status="success" onRetry={() => {}} />);
+
+    fireEvent.change(screen.getByLabelText('Número de DNI'), { target: { value: '12345678' } });
+    fireEvent.change(screen.getByLabelText('Teléfono'), { target: { value: '987654321' } });
+    fireEvent.change(screen.getByLabelText('Nombre completo'), { target: { value: 'Ana Pérez' } });
+    fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'ana@correo.com' } });
+    fireEvent.change(screen.getByLabelText(/Tu CV/), { target: { files: [new File(['%PDF'], 'cv.pdf', { type: 'application/pdf' })] } });
+    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar postulación' }));
+
+    await waitFor(() => expect(screen.getByText('Postulación registrada')).toBeTruthy());
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe('https://n8n.example/webhook/postular');
+    expect((init.body as FormData).get('Convocatoria')).toBe('Diseñador');
+  });
+});

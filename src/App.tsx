@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { ApplyForm } from './components/ApplyForm';
 import { ArcoSection } from './components/ArcoSection';
 import { CursorGlow } from './components/CursorGlow';
 import { Footer } from './components/Footer';
@@ -16,6 +17,7 @@ import { useConvocatorias } from './hooks/useConvocatorias';
 import { useDebouncedValue } from './hooks/useDebouncedValue';
 import { useHashRoute } from './hooks/useHashRoute';
 import { useMediaQuery } from './hooks/useMediaQuery';
+import { applyLinkProps } from './lib/applyLink';
 import { FORM_URL } from './lib/env';
 import { LAW_LINE } from './content/privacidad';
 import { filterConvocatorias } from './lib/filterConvocatorias';
@@ -37,6 +39,7 @@ export default function App() {
 
   // Al cambiar de vista el navegador no sabe a dónde ir: la página principal sigue montada (oculta) para conservar búsqueda y filtros.
   useEffect(() => {
+    if (route !== 'home') setSheetOpen(false);
     if (prevRoute.current === route) return;
     prevRoute.current = route;
     const target = route === 'home' ? document.getElementById(window.location.hash.slice(1)) : null;
@@ -54,8 +57,9 @@ export default function App() {
     setEstadoSel('');
   };
 
-  const formLink = FORM_URL ? (
-    <a className="btn btn-ghost" href={FORM_URL} target="_blank" rel="noopener noreferrer">
+  const link = applyLinkProps();
+  const formLink = link ? (
+    <a className="btn btn-ghost" {...link}>
       Ir al formulario
     </a>
   ) : null;
@@ -221,6 +225,11 @@ export default function App() {
       {route === 'privacidad' && (
         <main>
           <PrivacyPolicy />
+        </main>
+      )}
+      {route === 'postular' && (
+        <main>
+          <ApplyForm items={items} status={status} onRetry={() => void refetch()} />
         </main>
       )}
       {route === 'derechos' && (
