@@ -21,7 +21,7 @@ export function ThemeToggle() {
       onClick={toggle}
       aria-label={toDark ? 'Activar tema oscuro' : 'Activar tema claro'}
       title={toDark ? 'Tema oscuro' : 'Tema claro'}
-      className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-glass-line bg-glass text-onbg transition duration-150 hover:rotate-12 hover:border-focus motion-reduce:hover:rotate-0"
+      className="inline-flex size-11 cursor-pointer items-center justify-center rounded-input border border-input-line bg-card text-onbg transition duration-150 hover:border-focus"
     >
       {toDark ? (
         <svg {...ICON}>

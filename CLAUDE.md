@@ -29,7 +29,7 @@ Config comes from `.env` (copy `.env.example`; `.env` is gitignored): `VITE_N8N_
 
 **Layout (master–detail):** on `lg` (≥1024px) `App.tsx` shows a uniform-height list (`OfferListItem`) plus a sticky `OfferDetail` panel (first item auto-selected). Below that, selecting an item opens `OfferSheet`, a modal dialog (focus trap, Esc, body scroll lock). The switch is `useMediaQuery` (`useSyncExternalStore`), so desktop and mobile never render both at once.
 
-**Theming:** `index.html` has an inline script that sets `data-theme` on `<html>` before React mounts (localStorage key `alfalobo-theme`, falls back to `prefers-color-scheme`); `hooks/useTheme` only toggles/persists it. In `src/index.css` all colors are CSS variables defined for light (`:root`) and dark (`[data-theme='dark']`) and exposed to Tailwind through `@theme inline` (`bg-card`, `text-muted`, `border-line`, `text-onbg`, `bg-glass`, …). Because the variables flip, components generally need no `dark:` classes — add new colors as a variable in both themes plus a `--color-*` mapping. Light mode is a pale blue gradient; dark mode is a blue→near-black gradient (text sitting directly on the page background uses `text-onbg`/`text-onbg-muted`, not `text-ink`).
+**Theming:** `index.html` has an inline script that sets `data-theme` on `<html>` before React mounts (localStorage key `alfalobo-theme`, falls back to `prefers-color-scheme`); `hooks/useTheme` only toggles/persists it. In `src/index.css` all colors are CSS variables defined for light (`:root`) and dark (`[data-theme='dark']`) and exposed to Tailwind through `@theme inline` (`bg-card`, `text-muted`, `border-line`, `text-onbg`, `bg-glass`, …). Because the variables flip, components generally need no `dark:` classes — add new colors as a variable in both themes plus a `--color-*` mapping. Light mode is a flat near-white ground (#f6f7f9) with white cards and a single blue accent; dark mode is flat graphite. Font: Hanken Grotesk. Direction: classic, clean job-portal (see `.impeccable/surfaces/` and PRODUCT.md). Text sitting directly on the page background uses `text-onbg`/`text-onbg-muted`.
 
 ## Privacidad
 
@@ -47,6 +47,5 @@ Textos legales centralizados en `src/content/privacidad.ts`; las variables `VITE
 ## Other conventions
 
 - Never use `dangerouslySetInnerHTML`; search highlighting is done with `components/Highlight` (React elements).
-- Animations respect `prefers-reduced-motion` (global rule in `index.css`, plus `motion-reduce:` variants; `CursorGlow` disables itself). Scroll-reveal uses `hooks/useInView` + `components/Reveal`.
-- `CursorGlow` is a fixed overlay following the pointer: light in dark mode, soft shadow in light mode (`--cursor-bg` / `--cursor-blend`), only on fine pointers.
+- Animations respect `prefers-reduced-motion` (global rule in `index.css`, plus `motion-reduce:` variants). Scroll-reveal uses `hooks/useInView` + `components/Reveal`.
 - Git: work happens on `feature_front` and is merged into `main`; remote is `AldoDuran2023/preseleccion-frontend` on GitHub.

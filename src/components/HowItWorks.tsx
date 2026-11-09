@@ -39,8 +39,7 @@ export function HowItWorks() {
     <section id="como-funciona" aria-labelledby="how-title" className="pt-10 pb-20">
       <div className="page-wrap">
         <Reveal className="mb-10 max-w-2xl">
-          <p className="mb-2 text-sm font-semibold tracking-wide text-accent uppercase">Cómo funciona</p>
-          <h2 id="how-title" className="text-[clamp(1.5rem,3vw,2.1rem)] text-onbg">
+                    <h2 id="how-title" className="text-[clamp(1.5rem,3vw,2.1rem)] text-onbg">
             ¿Qué debes tener en cuenta antes de postular?
           </h2>
           <p className="mt-2 text-onbg-muted">Cuatro pasos sencillos, de la elección del puesto a la evaluación de tu perfil.</p>
@@ -57,22 +56,22 @@ export function HowItWorks() {
             >
               {/* conector que se dibuja entre pasos (solo escritorio) */}
               {i < STEPS.length - 1 && (
-                <span aria-hidden="true" className="absolute top-[19px] right-[-8px] left-14 hidden h-0.5 overflow-hidden rounded bg-glass-line lg:block">
+                <span aria-hidden="true" className="absolute top-[19px] right-[-8px] left-14 hidden h-px overflow-hidden bg-line lg:block">
                   <span
                     style={{ transitionDelay: `${i * 140 + 500}ms` }}
-                    className={`block h-full origin-left bg-linear-to-r from-accent to-accent/20 transition-transform duration-700 ease-out motion-reduce:scale-x-100 motion-reduce:transition-none ${
+                    className={`block h-full origin-left bg-accent/40 transition-transform duration-700 ease-out motion-reduce:scale-x-100 motion-reduce:transition-none ${
                       inView ? 'scale-x-100' : 'scale-x-0'
                     }`}
                   />
                 </span>
               )}
 
-              <span aria-hidden="true" className="relative mb-4 grid size-10 place-items-center rounded-full bg-step text-base font-semibold text-step-ink shadow-[0_6px_16px_rgba(20,40,95,0.35)] ring-4 ring-glass-line">
+              <span aria-hidden="true" className="relative mb-4 grid size-10 place-items-center rounded-full bg-step text-base font-semibold text-step-ink ring-4 ring-glass">
                 {i + 1}
               </span>
 
-              <div className="group h-[calc(100%-3.5rem)] rounded-card border border-line bg-card p-5 shadow-card transition duration-200 hover:-translate-y-1 motion-reduce:hover:transform-none">
-                <span className="mb-3 grid size-11 place-items-center rounded-input bg-badge text-primary-2 transition-transform duration-200 group-hover:scale-110 motion-reduce:group-hover:transform-none">
+              <div className="group h-[calc(100%-3.5rem)] rounded-card border border-line bg-card p-5 shadow-card">
+                <span className="mb-3 grid size-11 place-items-center rounded-input bg-badge text-primary-2 ">
                   {s.icon}
                 </span>
                 <h3 className="mb-1.5 text-[1.05rem]">{s.title}</h3>
@@ -94,7 +93,7 @@ export function HowItWorks() {
 
             <ul className="grid list-none gap-4 p-6 md:grid-cols-3">
               {TIPS.map((t, i) => (
-                <Reveal as="li" key={t.title} delay={200 + i * 120} className="flex gap-3 rounded-input border border-line bg-notice/60 p-4 transition-shadow duration-200 hover:shadow-card">
+                <Reveal as="li" key={t.title} delay={200 + i * 120} className="flex gap-3 rounded-input border border-line bg-notice/60 p-4 ">
                   <span className="grid size-10 flex-none place-items-center rounded-input bg-card text-primary-2 shadow-sm">{t.icon}</span>
                   <div>
                     <strong className="block text-[0.95rem] text-title">{t.title}</strong>

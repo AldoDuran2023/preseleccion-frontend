@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ApplyForm } from './components/ApplyForm';
 import { ArcoSection } from './components/ArcoSection';
-import { CursorGlow } from './components/CursorGlow';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
@@ -72,7 +71,6 @@ export default function App() {
 
   return (
     <>
-      <CursorGlow />
       <Header />
       <main hidden={route !== 'home'}>
         <Hero status={status} count={items.length} />

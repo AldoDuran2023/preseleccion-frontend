@@ -1,7 +1,7 @@
 import type { Convocatoria } from '../types/convocatoria';
 import { Highlight } from './Highlight';
 
-const BADGE = 'rounded-full px-2.5 py-0.5 text-xs font-semibold';
+const BADGE = 'rounded-md px-2 py-0.5 text-xs font-semibold';
 
 interface Props {
   convocatoria: Convocatoria;
@@ -18,7 +18,7 @@ export function OfferListItem({ convocatoria: c, selected, query, onSelect }: Pr
         type="button"
         onClick={onSelect}
         aria-current={selected}
-        className="group flex w-full cursor-pointer flex-col gap-1 rounded-card border border-line bg-card p-4 text-left shadow-card ring-2 ring-transparent transition duration-200 hover:-translate-y-0.5 hover:ring-primary-2/40 aria-[current=true]:ring-focus motion-reduce:hover:transform-none"
+        className="group flex w-full cursor-pointer flex-col gap-1 rounded-card border border-line bg-card p-4 text-left shadow-card transition-colors duration-150 hover:border-focus aria-[current=true]:border-focus aria-[current=true]:shadow-[0_0_0_1px_var(--focus)]"
       >
         <span className="flex items-center justify-between gap-2">
           <span className={`${BADGE} bg-badge text-badge-ink`}>{c.idConvocatoria}</span>
