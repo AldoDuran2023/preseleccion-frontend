@@ -8,6 +8,8 @@ import { HowItWorks } from './components/HowItWorks';
 import { OfferDetail } from './components/OfferDetail';
 import { OfferListItem } from './components/OfferListItem';
 import { OfferSheet } from './components/OfferSheet';
+import { TermsPage } from './components/TermsPage';
+import { PublishFlow } from './components/PublishFlow';
 import { PrivacyPolicy } from './components/PrivacyPolicy';
 import { SearchBar } from './components/SearchBar';
 import { Skeleton, SkeletonDetail } from './components/Skeleton';
@@ -228,6 +230,16 @@ export default function App() {
       {route === 'postular' && (
         <main>
           <ApplyForm items={items} status={status} onRetry={() => void refetch()} />
+        </main>
+      )}
+      {route === 'publicar' && (
+        <main>
+          <PublishFlow />
+        </main>
+      )}
+      {route === 'terminos' && (
+        <main>
+          <TermsPage />
         </main>
       )}
       {route === 'derechos' && (

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-export type Route = 'home' | 'privacidad' | 'derechos' | 'postular';
+export type Route = 'home' | 'privacidad' | 'derechos' | 'postular' | 'publicar' | 'terminos';
 
 function subscribe(onChange: () => void) {
   window.addEventListener('hashchange', onChange);
@@ -13,6 +13,8 @@ function read(): Route {
   if (hash === 'privacidad' || hash.startsWith('privacidad-')) return 'privacidad';
   if (hash === 'derechos' || hash.startsWith('derechos-')) return 'derechos';
   if (hash === 'postular' || hash.startsWith('postular?')) return 'postular';
+  if (hash === 'publicar') return 'publicar';
+  if (hash === 'terminos' || hash.startsWith('terminos-')) return 'terminos';
   return 'home';
 }
 

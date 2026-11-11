@@ -122,6 +122,7 @@
   --animate-shimmer: shimmer 1.4s infinite;
   --animate-sheet: sheet-up 240ms ease-out;
   --animate-fade: fade-in 180ms ease-out;
+  --animate-scan: scan 1.8s ease-in-out infinite alternate;
 }
 
 @keyframes shimmer {
@@ -134,6 +135,15 @@
   from {
     transform: translateY(40px);
     opacity: 0;
+  }
+}
+
+@keyframes scan {
+  from {
+    top: 6%;
+  }
+  to {
+    top: 92%;
   }
 }
 

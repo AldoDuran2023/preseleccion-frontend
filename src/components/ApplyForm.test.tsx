@@ -56,7 +56,8 @@ describe('ApplyForm', () => {
     fireEvent.click(screen.getByRole('checkbox'));
     fireEvent.click(screen.getByRole('button', { name: 'Enviar postulación' }));
 
-    await waitFor(() => expect(screen.getByText('Postulación registrada')).toBeTruthy());
+    expect(await screen.findByText('Estamos procesando tu postulación')).toBeTruthy();
+    await waitFor(() => expect(screen.getByText('Postulación registrada')).toBeTruthy(), { timeout: 3000 });
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe('https://n8n.example/webhook/postular');

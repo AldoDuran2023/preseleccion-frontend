@@ -1,0 +1,323 @@
+import { useRef, useState, type FormEvent } from 'react';
+import {
+  EMPTY_PUBLICAR,
+  ESCENARIOS,
+  PUBLICAR_ORDER,
+  VIGENCIA_HORAS,
+  calcularImporte,
+  crearCobroSimulado,
+  soles,
+  validatePublicar,
+  validatePublicarField,
+  type Cobro,
+  type Escenario,
+  type MedioPago,
+  type PublicarField,
+  type PublicarValues,
+} from '../lib/pago';
+import { PriceCompare } from './PriceCompare';
+import { TermsModal } from './TermsModal';
+import { TERMS_VERSION } from '../content/terminosPago';
+import { MpCheckoutMock } from './MpCheckoutMock';
+import { PaymentResult } from './PaymentResult';
+
+type Step = 'datos' | 'resumen' | 'checkout' | 'resultado';
+const STEPS: { id: Step; label: string }[] = [
+  { id: 'datos', label: 'Datos' },
+  { id: 'resumen', label: 'Resumen' },
+  { id: 'checkout', label: 'Pago' },
+  { id: 'resultado', label: 'Resultado' },
+];
+
+const LABEL = 'mb-1 block text-sm font-medium text-title';
+const ERROR = 'mt-1 text-sm text-danger';
+
+export function PublishFlow() {
+  const [step, setStep] = useState<Step>('datos');
+  const [values, setValues] = useState<PublicarValues>(EMPTY_PUBLICAR);
+  const [touched, setTouched] = useState<Partial<Record<PublicarField, boolean>>>({});
+  const [cobro, setCobro] = useState<Cobro | null>(null);
+  const [escenario, setEscenario] = useState<Escenario>('approved');
+  const [termsOpen, setTermsOpen] = useState(false);
+  const [acepta, setAcepta] = useState(false);
+  const [aceptaError, setAceptaError] = useState(false);
+  const [aceptadoEn, setAceptadoEn] = useState<Date | null>(null);
+  const [mostrarEscenario, setMostrarEscenario] = useState<Escenario>('approved');
+  const formRef = useRef<HTMLFormElement>(null);
+
+  const errors = validatePublicar(values);
+  const shown = (f: PublicarField) => (touched[f] ? errors[f] : undefined);
+  const set = <K extends keyof PublicarValues>(k: K, v: PublicarValues[K]) => setValues((p) => ({ ...p, [k]: v }));
+  const field = (f: PublicarField) => ({
+    id: `pub-${f}`,
+    'aria-invalid': shown(f) ? true : undefined,
+    'aria-describedby': shown(f) ? `pub-${f}-error` : undefined,
+    onBlur: () => setTouched((t) => ({ ...t, [f]: true })),
+  });
+  const error = (f: PublicarField) =>
+    shown(f) ? (
+      <p id={`pub-${f}-error`} role="alert" className={ERROR}>
+        {errors[f]}
+      </p>
+    ) : null;
+
+  const go = (s: Step) => {
+    setStep(s);
+    window.scrollTo(0, 0);
+  };
+
+  const onDatos = (e: FormEvent) => {
+    e.preventDefault();
+    setTouched(Object.fromEntries(PUBLICAR_ORDER.map((f) => [f, true])));
+    const first = PUBLICAR_ORDER.find((f) => validatePublicarField(f, values));
+    if (first) {
+      formRef.current?.querySelector<HTMLElement>(`#pub-${first}`)?.focus();
+      return;
+    }
+    go('resumen');
+  };
+
+  // Flujo A: crear el cobro (preferencia de Checkout Pro) y llevar a la empresa a Mercado Pago.
+  const irAPagar = () => {
+    if (!acepta) {
+      setAceptaError(true);
+      document.getElementById('pub-acepta')?.focus();
+      return;
+    }
+    setAceptadoEn(new Date());
+    setCobro(crearCobroSimulado());
+    setMostrarEscenario(escenario);
+    go('checkout');
+  };
+
+  const onPaid = (_medio: MedioPago) => {
+    // En la simulación el medio no cambia nada: manda el escenario elegido en el panel.
+    setMostrarEscenario(escenario);
+    go('resultado');
+  };
+
+  const reset = () => {
+    setValues(EMPTY_PUBLICAR);
+    setTouched({});
+    setCobro(null);
+    setAcepta(false);
+    setAceptaError(false);
+    go('datos');
+  };
+
+  const importe = calcularImporte();
+  const idx = STEPS.findIndex((s) => s.id === step);
+
+  return (
+    <section id="publicar" aria-labelledby="pub-title" className="pt-10 pb-20">
+      <div className="page-wrap max-w-3xl">
+        <a href="#top" className="mb-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-onbg underline">
+          <span aria-hidden="true">←</span> Volver al inicio
+        </a>
+        <header>
+          <p className="mb-2 text-sm font-semibold tracking-wide text-accent uppercase">Para empresas</p>
+          <h1 id="pub-title" className="text-[clamp(1.8rem,4vw,2.4rem)] text-onbg">
+            Publica tu convocatoria
+          </h1>
+          <p className="mt-2 text-onbg-muted">
+            Pago único por convocatoria ({soles(importe.total)} con IGV, IGV incluido). Se activa en cuanto Mercado Pago confirma el pago.
+          </p>
+        </header>
+
+        <PriceCompare />
+
+        <div role="note" className="aviso mt-5">
+          <strong>Simulación de diseño.</strong> No se conecta a Mercado Pago ni a n8n y no se cobra nada. Elige qué resultado quieres ver:
+          <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label="Resultado a simular">
+            {(Object.keys(ESCENARIOS) as Escenario[]).map((k) => (
+              <button
+                key={k}
+                type="button"
+                role="radio"
+                aria-checked={escenario === k}
+                onClick={() => setEscenario(k)}
+                className={`min-h-9 cursor-pointer rounded-full border px-3 text-xs font-semibold ${
+                  escenario === k ? 'border-primary bg-primary text-white' : 'border-input-line bg-card text-ink hover:border-focus'
+                }`}
+              >
+                {ESCENARIOS[k].etiqueta}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <ol className="mt-6 flex items-center gap-2 text-sm" aria-label="Pasos">
+          {STEPS.map((s, i) => (
+            <li key={s.id} aria-current={i === idx ? 'step' : undefined} className={`flex flex-1 items-center gap-2 ${i <= idx ? 'text-onbg' : 'text-onbg-muted'}`}>
+              <span
+                className={`grid size-7 flex-none place-items-center rounded-full text-xs font-bold ${
+                  i < idx ? 'bg-ok text-ok-ink' : i === idx ? 'bg-primary text-white' : 'border border-input-line'
+                }`}
+              >
+                {i < idx ? '✓' : i + 1}
+              </span>
+              <span className={`${i === idx ? 'inline' : 'hidden sm:inline'} font-medium`}>{s.label}</span>
+              {i < STEPS.length - 1 && <span aria-hidden="true" className="h-px flex-1 bg-line" />}
+            </li>
+          ))}
+        </ol>
+
+        <div className="mt-6">
+          {step === 'datos' && (
+            <form ref={formRef} noValidate onSubmit={onDatos} className="rounded-card border border-line bg-card p-5 shadow-card sm:p-7">
+              <h2 className="text-lg">Datos de la convocatoria</h2>
+              <div className="mt-4 grid gap-x-5 gap-y-4 sm:grid-cols-2">
+                <div className="sm:col-span-2">
+                  <label htmlFor="pub-puesto" className={LABEL}>Puesto</label>
+                  <input className="field" {...field('puesto')} value={values.puesto} onChange={(e) => set('puesto', e.target.value)} placeholder="Ej. Analista de datos" />
+                  {error('puesto')}
+                </div>
+                <div className="sm:col-span-2">
+                  <label htmlFor="pub-descripcion" className={LABEL}>Descripción</label>
+                  <textarea className="field min-h-24" {...field('descripcion')} value={values.descripcion} onChange={(e) => set('descripcion', e.target.value)} />
+                  {error('descripcion')}
+                </div>
+                <div className="sm:col-span-2">
+                  <label htmlFor="pub-requisitos" className={LABEL}>Requisitos (uno por línea)</label>
+                  <textarea className="field min-h-24" {...field('requisitos')} value={values.requisitos} onChange={(e) => set('requisitos', e.target.value)} />
+                  {error('requisitos')}
+                </div>
+              </div>
+
+              <h2 className="mt-8 text-lg">Datos de facturación</h2>
+              <div className="mt-4 grid gap-x-5 gap-y-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="pub-ruc" className={LABEL}>RUC</label>
+                  <input className="field" {...field('ruc')} value={values.ruc} inputMode="numeric" maxLength={11} placeholder="11 dígitos" onChange={(e) => set('ruc', e.target.value.replace(/\D/g, '').slice(0, 11))} />
+                  {error('ruc')}
+                </div>
+                <div>
+                  <label htmlFor="pub-razonSocial" className={LABEL}>Razón social</label>
+                  <input className="field" {...field('razonSocial')} value={values.razonSocial} onChange={(e) => set('razonSocial', e.target.value)} />
+                  {error('razonSocial')}
+                </div>
+                <div className="sm:col-span-2">
+                  <label htmlFor="pub-correoFacturacion" className={LABEL}>Correo de facturación</label>
+                  <input className="field" type="email" {...field('correoFacturacion')} value={values.correoFacturacion} onChange={(e) => set('correoFacturacion', e.target.value)} autoComplete="email" />
+                  <p className="mt-1 text-sm text-muted">Aquí enviamos el enlace de pago y, luego, el comprobante (factura si tienes RUC).</p>
+                  {error('correoFacturacion')}
+                </div>
+                <div className="sm:col-span-2">
+                  <label className={`flex cursor-pointer items-start gap-3 rounded-input border p-3.5 text-sm leading-relaxed text-ink ${values.autorizaOutsourcing ? 'border-focus bg-notice' : 'border-input-line bg-card hover:border-focus'}`}>
+                    <input
+                      type="checkbox"
+                      {...field('autorizaOutsourcing')}
+                      checked={values.autorizaOutsourcing}
+                      onChange={(e) => {
+                        set('autorizaOutsourcing', e.target.checked);
+                        setTouched((t) => ({ ...t, autorizaOutsourcing: true }));
+                      }}
+                      className="mt-0.5 size-5 flex-none cursor-pointer accent-primary-2"
+                    />
+                    <span>
+                      Autorizo al outsourcing contable a emitir mi comprobante y presentarlo ante SUNAT, usando un usuario secundario de Clave SOL. Nunca
+                      compartiré mi clave principal.
+                    </span>
+                  </label>
+                  {error('autorizaOutsourcing')}
+                </div>
+              </div>
+              <div className="mt-6 flex justify-end">
+                <button type="submit" className="btn btn-primary sm:min-w-52">Continuar al resumen</button>
+              </div>
+            </form>
+          )}
+
+          {step === 'resumen' && (
+            <div className="rounded-card border border-line bg-card p-5 shadow-card sm:p-7">
+              <h2 className="text-lg">Resumen del cobro</h2>
+              <dl className="mt-4 grid gap-2 text-sm">
+                <div className="flex justify-between gap-4"><dt className="text-muted">Convocatoria</dt><dd className="text-right font-medium text-title">{values.puesto}</dd></div>
+                <div className="flex justify-between gap-4"><dt className="text-muted">Facturar a</dt><dd className="text-right font-medium text-title">{values.razonSocial} · RUC {values.ruc}</dd></div>
+                <div className="flex justify-between gap-4"><dt className="text-muted">Concepto</dt><dd className="text-right">Publicación de convocatoria</dd></div>
+                <div className="flex justify-between gap-4"><dt className="text-muted">Subtotal</dt><dd>{soles(importe.subtotal)}</dd></div>
+                <div className="flex justify-between gap-4"><dt className="text-muted">IGV (18 %)</dt><dd>{soles(importe.igv)}</dd></div>
+                <div className="flex justify-between gap-4 border-t border-line pt-2 text-base font-bold text-title"><dt>Total</dt><dd>{soles(importe.total)}</dd></div>
+              </dl>
+              <ul className="mt-5 grid gap-1.5 text-sm text-muted">
+                <li>• Pagas en Mercado Pago con tarjeta, Yape o PagoEfectivo. Alfa Lobo no ve ni guarda tus datos de pago.</li>
+                <li>• El enlace de pago vale {VIGENCIA_HORAS} horas y también se envía a {values.correoFacturacion}.</li>
+                <li>• La convocatoria se publica solo cuando el pago queda aprobado.</li>
+              </ul>
+              <div className="mt-5 rounded-input border border-line bg-notice p-4 text-sm text-ink">
+                <p className="font-semibold text-title">Antes de pagar, lo esencial</p>
+                <ul className="mt-2 grid gap-1">
+                  <li>✓ Pago único; sin suscripción ni cargos automáticos.</li>
+                  <li>✓ Se activa solo cuando Mercado Pago aprueba el pago.</li>
+                  <li>✓ Reembolso si no se llegó a publicar por una falla del servicio (detalle en los términos).</li>
+                </ul>
+              </div>
+              <div className="mt-4">
+                <label className={`flex cursor-pointer items-start gap-3 rounded-input border p-3.5 text-sm leading-relaxed text-ink transition-colors ${aceptaError ? 'border-danger' : acepta ? 'border-focus bg-notice' : 'border-input-line bg-card hover:border-focus'}`}>
+                  <input
+                    id="pub-acepta"
+                    type="checkbox"
+                    checked={acepta}
+                    aria-invalid={aceptaError || undefined}
+                    aria-describedby={aceptaError ? 'pub-acepta-error' : undefined}
+                    onChange={(e) => {
+                      setAcepta(e.target.checked);
+                      if (e.target.checked) setAceptaError(false);
+                    }}
+                    className="mt-0.5 size-5 flex-none cursor-pointer accent-primary-2"
+                  />
+                  <span>
+                    He leído y acepto los{' '}
+                    <a className="font-semibold text-primary-2 underline" href="#terminos" target="_blank" rel="noopener noreferrer">
+                      Términos y condiciones de la compra<span className="sr-only"> (se abre en una pestaña nueva)</span>
+                    </a>{' '}
+                    ({TERMS_VERSION}) y el{' '}
+                    <a className="font-semibold text-primary-2 underline" href="#privacidad-pagos-datos" target="_blank" rel="noopener noreferrer">
+                      tratamiento de datos del módulo de pago<span className="sr-only"> (se abre en una pestaña nueva)</span>
+                    </a>
+                    .
+                  </span>
+                </label>
+                {aceptaError && (
+                  <p id="pub-acepta-error" role="alert" className={ERROR}>
+                    Marca esta casilla para continuar al pago.
+                  </p>
+                )}
+              </div>
+              <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
+                <button type="button" className="btn btn-ghost" onClick={() => go('datos')}>Editar datos</button>
+                <button type="button" className="btn btn-primary sm:min-w-64" onClick={irAPagar}>
+                  Pagar {soles(importe.total)} con Mercado Pago
+                </button>
+              </div>
+              <p className="mt-3 text-center text-xs text-muted sm:text-right">
+                Al pulsar «Pagar» aceptas los{' '}
+                <a className="underline" href="#terminos" target="_blank" rel="noopener noreferrer">
+                  Términos y condiciones<span className="sr-only"> (se abre en una pestaña nueva)</span>
+                </a>
+                . Te llevaremos a la página segura de Mercado Pago.
+              </p>
+            </div>
+          )}
+
+          {step === 'checkout' && cobro && (
+            <MpCheckoutMock cobro={cobro} puesto={values.puesto} escenario={escenario} onPay={onPaid} onCancel={() => (escenario === 'expired' ? go('resultado') : go('resumen'))} />
+          )}
+
+          {step === 'resultado' && cobro && (
+            <PaymentResult
+              escenario={mostrarEscenario}
+              cobro={cobro}
+              puesto={values.puesto}
+              correo={values.correoFacturacion}
+              onRetry={irAPagar}
+              onRestart={reset}
+              aceptado={aceptadoEn ? { version: TERMS_VERSION, fecha: aceptadoEn } : undefined}
+            />
+          )}
+        </div>
+      </div>
+      {termsOpen && <TermsModal onClose={() => setTermsOpen(false)} />}
+    </section>
+  );
+}

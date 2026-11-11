@@ -10,6 +10,12 @@ export function Footer() {
           <strong>Escuadrón Alfa Lobo</strong> · Universidad Nacional Santiago Antúnez de Mayolo (UNASAM)
         </p>
         <nav aria-label="Información legal" className="mt-2 flex flex-wrap items-center justify-center gap-x-3">
+          <a className={LINK} href="#publicar">
+            Publicar convocatoria (empresas)
+          </a>
+          <a className={LINK} href="#terminos">
+            Términos de la compra
+          </a>
           <a className={LINK} href="#privacidad">
             Política de privacidad
           </a>

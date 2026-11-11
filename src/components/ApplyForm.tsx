@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { readApplyPuesto } from '../hooks/useHashRoute';
 import { APPLY_URL, POLICY_VERSION } from '../lib/env';
 import {
@@ -16,6 +16,7 @@ import {
 import type { Convocatoria, LoadStatus } from '../types/convocatoria';
 import { Icon } from './Icons';
 import { StateBox } from './StateBox';
+import { SubmissionProgress } from './SubmissionProgress';
 
 interface Props {
   items: Convocatoria[];
@@ -39,6 +40,7 @@ export function ApplyForm({ items, status, onRetry }: Props) {
   const [touched, setTouched] = useState<Partial<Record<ApplyField, boolean>>>({});
   const [result, setResult] = useState<ApplyResult | null>(null);
   const [sending, setSending] = useState(false);
+  const [sentOk, setSentOk] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
 
   // La convocatoria preseleccionada solo vale si sigue disponible.
@@ -75,11 +77,26 @@ export function ApplyForm({ items, status, onRetry }: Props) {
     }
     setSending(true);
     setResult(null);
+    window.scrollTo(0, 0);
     const res = await submitApplication(APPLY_URL, current, POLICY_VERSION);
+    if (res.status !== 'error') {
+      // Un instante con todos los pasos completos antes de mostrar el resultado.
+      setSentOk(true);
+      await new Promise((r) => window.setTimeout(r, 800));
+      setSentOk(false);
+    }
     setSending(false);
     setResult(res);
     if (res.status !== 'error') window.scrollTo(0, 0);
   };
+
+  // Mientras se analiza, avisar si intenta cerrar o recargar la pestaña.
+  useEffect(() => {
+    if (!sending) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [sending]);
 
   const onFile = (e: ChangeEvent<HTMLInputElement>) => {
     set('cv', e.target.files?.[0] ?? null);
@@ -129,6 +146,8 @@ export function ApplyForm({ items, status, onRetry }: Props) {
           <p className="mt-2 text-onbg-muted">Son unos minutos. Todos los campos son obligatorios.</p>
         </header>
 
+        {sending && <SubmissionProgress puesto={convocatoria} done={sentOk} />}
+
         {noOffers ? (
           <StateBox
             variant={status === 'error' ? 'error' : 'empty'}
@@ -141,7 +160,7 @@ export function ApplyForm({ items, status, onRetry }: Props) {
             }
           />
         ) : (
-          <form ref={formRef} noValidate onSubmit={onSubmit} aria-busy={sending} className="mt-6 rounded-card border border-line bg-card p-5 shadow-card sm:p-7">
+          <form ref={formRef} noValidate onSubmit={onSubmit} aria-busy={sending} hidden={sending} className="mt-6 rounded-card border border-line bg-card p-5 shadow-card sm:p-7">
             {result?.status === 'error' && (
               <p role="alert" className="mb-5 rounded-input border border-danger bg-notice px-4 py-3 text-sm text-ink">
                 <strong className="text-danger">No se envió tu postulación.</strong> {result.message}

@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ACADEMIC_NOTICE, LAST_UPDATED, POLICY_INTRO, VERSION_NOTE, essentials, formatDate, policySections } from '../content/privacidad';
+import { paymentPrivacySections } from '../content/terminosPago';
 import { useActiveSection } from '../hooks/useActiveSection';
 import { POLICY_VERSION, RETENTION_MONTHS } from '../lib/env';
+import { VIGENCIA_HORAS } from '../lib/pago';
 import { ArcoButton, ContactEmail } from './ContactLinks';
 import { Icon } from './Icons';
 
 const LINK = 'font-semibold text-primary-2 underline';
-const sections = policySections(RETENTION_MONTHS);
+const sections = [...policySections(RETENTION_MONTHS), ...paymentPrivacySections(VIGENCIA_HORAS)];
 const cards = essentials(RETENTION_MONTHS);
 const VERSION_ID = 'version';
 const ALL_IDS = [...sections.map((s) => s.id), VERSION_ID];
