@@ -12,7 +12,7 @@ export function filterConvocatorias(items: Convocatoria[], query: string, estado
     if (estado && c.estado !== estado) return false;
     if (!q) return true;
     const haystack = fold(
-      [c.puesto, c.idConvocatoria, c.descripcion, ...c.obligatorios, ...c.deseables].join(' '),
+      [c.puesto, c.empresa ?? '', c.idConvocatoria, c.descripcion, ...c.obligatorios, ...c.deseables].join(' '),
     );
     return haystack.includes(q);
   });

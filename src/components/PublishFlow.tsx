@@ -15,9 +15,9 @@ import {
   type PublicarField,
   type PublicarValues,
 } from '../lib/pago';
-import { PriceCompare } from './PriceCompare';
+import { PrecioCobro } from './PrecioCobro';
 import { TermsModal } from './TermsModal';
-import { TERMS_VERSION } from '../content/terminosPago';
+import { PUBLICACION_DIAS, TERMS_VERSION } from '../content/terminosPago';
 import { MpCheckoutMock } from './MpCheckoutMock';
 import { PaymentResult } from './PaymentResult';
 import { PagoRetorno } from './PagoRetorno';
@@ -106,7 +106,7 @@ export function PublishFlow() {
     if (REAL && sesion) {
       setErrorPago('');
       setPagando(true);
-      const r = await crearCobro({ correo: sesion.correo, puesto: values.puesto.trim(), descripcion: values.descripcion.trim(), requisitosObligatorios: values.requisitos.trim() }, PAGO_URL);
+      const r = await crearCobro({ correo: sesion.correo, puesto: values.puesto.trim(), descripcion: values.descripcion.trim(), requisitosObligatorios: values.requisitos.trim(), requisitosDeseables: values.deseables.trim() }, PAGO_URL);
       setPagando(false);
       if (!r.ok) return setErrorPago(r.message);
       guardarPendiente({ id: r.idConvocatoria, puesto: values.puesto.trim(), correo: values.correoFacturacion });
@@ -142,51 +142,19 @@ export function PublishFlow() {
 
   return (
     <section id="publicar" aria-labelledby="pub-title" className="pt-10 pb-20">
-      <div className="page-wrap max-w-3xl">
+      <div className="page-wrap max-w-5xl">
         <a href="#top" className="mb-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-onbg underline">
           <span aria-hidden="true">←</span> Volver al inicio
         </a>
         <header>
-          <p className="mb-2 text-sm font-semibold tracking-wide text-accent uppercase">Para empresas</p>
-          <h1 id="pub-title" className="text-[clamp(1.8rem,4vw,2.4rem)] text-onbg">
+          <p className="mb-1 text-sm font-semibold tracking-wide text-accent uppercase">Para empresas</p>
+          <h1 id="pub-title" className="text-[clamp(1.6rem,3.5vw,2.1rem)] text-onbg">
             Publica tu convocatoria
           </h1>
-          <p className="mt-2 text-onbg-muted">
-            Pago único por convocatoria ({soles(importe.total)} con IGV, IGV incluido). Se activa en cuanto Mercado Pago confirma el pago.
-          </p>
+          <p className="mt-1.5 text-onbg-muted">Pagas una sola vez y se activa en cuanto Mercado Pago confirma el pago.</p>
         </header>
 
-        <PriceCompare />
-
-        {REAL ? (
-          PAGO_MODO === 'produccion' ? null : (
-            <div role="note" className="aviso mt-5">
-              <strong>Modo de pruebas.</strong> El pago se hace en el entorno de pruebas de Mercado Pago y no se cobra dinero real. Usa la tarjeta de prueba que muestra el panel de Mercado Pago (titular «APRO» para un pago aprobado).
-            </div>
-          )
-        ) : (
-        <div role="note" className="aviso mt-5">
-          <strong>Simulación de diseño.</strong> No se conecta a Mercado Pago ni a n8n y no se cobra nada. Elige qué resultado quieres ver:
-          <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label="Resultado a simular">
-            {(Object.keys(ESCENARIOS) as Escenario[]).map((k) => (
-              <button
-                key={k}
-                type="button"
-                role="radio"
-                aria-checked={escenario === k}
-                onClick={() => setEscenario(k)}
-                className={`min-h-9 cursor-pointer rounded-full border px-3 text-xs font-semibold ${
-                  escenario === k ? 'border-primary bg-primary text-white' : 'border-input-line bg-card text-ink hover:border-focus'
-                }`}
-              >
-                {ESCENARIOS[k].etiqueta}
-              </button>
-            ))}
-          </div>
-        </div>
-        )}
-
-        <ol className="mt-6 flex items-center gap-2 text-sm" aria-label="Pasos">
+        <ol className="mt-5 flex items-center gap-2 text-sm" aria-label="Pasos">
           {STEPS.map((s, i) => (
             <li key={s.id} aria-current={i === idx ? 'step' : undefined} className={`flex flex-1 items-center gap-2 ${i <= idx ? 'text-onbg' : 'text-onbg-muted'}`}>
               <span
@@ -202,7 +170,12 @@ export function PublishFlow() {
           ))}
         </ol>
 
-        <div className="mt-6">
+        <div className={vista === 'datos' ? 'mt-5 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_330px] lg:gap-6' : 'mt-5 max-w-3xl'}>
+          {vista === 'datos' && (
+            <div className="lg:col-start-2 lg:row-start-1">
+              <PrecioCobro />
+            </div>
+          )}
           {vista === 'gate' && (
             <div className="rounded-card border border-line bg-card p-6 shadow-card sm:p-8">
               <h2 className="text-lg">Inicia sesión para publicar</h2>
@@ -218,7 +191,7 @@ export function PublishFlow() {
           {vista === 'retorno' && retorno && <PagoRetorno resultado={retorno.resultado} idConvocatoria={retorno.id} onRestart={reset} />}
 
           {vista === 'datos' && (
-            <form ref={formRef} noValidate onSubmit={onDatos} className="rounded-card border border-line bg-card p-5 shadow-card sm:p-7">
+            <form ref={formRef} noValidate onSubmit={onDatos} className="rounded-card border border-line bg-card p-5 shadow-card sm:p-7 lg:col-start-1 lg:row-start-1">
               <h2 className="text-lg">Datos de la convocatoria</h2>
               <div className="mt-4 grid gap-x-5 gap-y-4 sm:grid-cols-2">
                 <div className="sm:col-span-2">
@@ -232,9 +205,15 @@ export function PublishFlow() {
                   {error('descripcion')}
                 </div>
                 <div className="sm:col-span-2">
-                  <label htmlFor="pub-requisitos" className={LABEL}>Requisitos (uno por línea)</label>
+                  <label htmlFor="pub-requisitos" className={LABEL}>Requisitos obligatorios (uno por línea)</label>
                   <textarea className="field min-h-24" {...field('requisitos')} value={values.requisitos} onChange={(e) => set('requisitos', e.target.value)} />
                   {error('requisitos')}
+                </div>
+                <div className="sm:col-span-2">
+                  <label htmlFor="pub-deseables" className={LABEL}>
+                    Requisitos deseables <span className="font-normal text-muted">(opcional, uno por línea)</span>
+                  </label>
+                  <textarea id="pub-deseables" className="field min-h-20" value={values.deseables} onChange={(e) => set('deseables', e.target.value)} />
                 </div>
               </div>
 
@@ -290,8 +269,11 @@ export function PublishFlow() {
               </div>
               </>
               )}
-              <div className="mt-6 flex justify-end">
-                <button type="submit" className="btn btn-primary sm:min-w-52">Continuar al resumen</button>
+              <div className="sticky bottom-0 z-10 -mx-5 mt-6 -mb-5 flex items-center justify-between gap-3 rounded-b-card border-t border-line bg-card px-5 py-3 sm:-mx-7 sm:-mb-7 sm:px-7">
+                <p className="text-sm text-muted">
+                  Total <strong className="text-base text-title">{soles(importe.total)}</strong> <span className="hidden sm:inline">· IGV incluido</span>
+                </p>
+                <button type="submit" className="btn btn-primary sm:min-w-52">Continuar al pago</button>
               </div>
             </form>
           )}
@@ -303,23 +285,19 @@ export function PublishFlow() {
                 <div className="flex justify-between gap-4"><dt className="text-muted">Convocatoria</dt><dd className="text-right font-medium text-title">{values.puesto}</dd></div>
                 <div className="flex justify-between gap-4"><dt className="text-muted">Facturar a</dt><dd className="text-right font-medium text-title">{values.razonSocial} · RUC {values.ruc}</dd></div>
                 <div className="flex justify-between gap-4"><dt className="text-muted">Concepto</dt><dd className="text-right">Publicación de convocatoria</dd></div>
-                <div className="flex justify-between gap-4"><dt className="text-muted">Subtotal</dt><dd>{soles(importe.subtotal)}</dd></div>
+                <div className="flex justify-between gap-4"><dt className="text-muted">Publicación (sin IGV)</dt><dd>{soles(importe.subtotal)}</dd></div>
                 <div className="flex justify-between gap-4"><dt className="text-muted">IGV (18 %)</dt><dd>{soles(importe.igv)}</dd></div>
-                <div className="flex justify-between gap-4 border-t border-line pt-2 text-base font-bold text-title"><dt>Total</dt><dd>{soles(importe.total)}</dd></div>
+                <div className="flex justify-between gap-4 border-t border-line pt-2 text-base font-bold text-title"><dt>Total a pagar (IGV incluido)</dt><dd>{soles(importe.total)}</dd></div>
               </dl>
-              <ul className="mt-5 grid gap-1.5 text-sm text-muted">
+              <p className="mt-4 text-sm text-muted">
+                El total incluye el IGV y cubre: publicación por {PUBLICACION_DIAS} días, recepción de postulaciones, preselección automatizada, panel de revisión y tu comprobante electrónico.
+              </p>
+              <ul className="mt-3 grid gap-1.5 text-sm text-muted">
                 <li>• Pagas en Mercado Pago con tarjeta, Yape o PagoEfectivo. Alfa Lobo no ve ni guarda tus datos de pago.</li>
                 <li>• El enlace de pago vale {VIGENCIA_HORAS} horas{REAL ? '.' : ` y también se envía a ${values.correoFacturacion}.`}</li>
-                <li>• La convocatoria se publica solo cuando el pago queda aprobado.</li>
+                <li>• La convocatoria se publica solo cuando el pago queda aprobado, sin suscripción ni cargos automáticos.</li>
+                <li>• Si no llega a publicarse por una falla del servicio, se reembolsa (detalle en los términos).</li>
               </ul>
-              <div className="mt-5 rounded-input border border-line bg-notice p-4 text-sm text-ink">
-                <p className="font-semibold text-title">Antes de pagar, lo esencial</p>
-                <ul className="mt-2 grid gap-1">
-                  <li>✓ Pago único; sin suscripción ni cargos automáticos.</li>
-                  <li>✓ Se activa solo cuando Mercado Pago aprueba el pago.</li>
-                  <li>✓ Reembolso si no se llegó a publicar por una falla del servicio (detalle en los términos).</li>
-                </ul>
-              </div>
               <div className="mt-4">
                 <label className={`flex cursor-pointer items-start gap-3 rounded-input border p-3.5 text-sm leading-relaxed text-ink transition-colors ${aceptaError ? 'border-danger' : acepta ? 'border-focus bg-notice' : 'border-input-line bg-card hover:border-focus'}`}>
                   <input
@@ -352,24 +330,20 @@ export function PublishFlow() {
                   </p>
                 )}
               </div>
-              <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
-                <button type="button" className="btn btn-ghost" onClick={() => go('datos')}>Editar datos</button>
-                <button type="button" className="btn btn-primary sm:min-w-64" onClick={() => void irAPagar()} disabled={pagando}>
-                  {pagando ? 'Generando tu cobro…' : `Pagar ${soles(importe.total)} con Mercado Pago`}
-                </button>
+              <div className="sticky bottom-0 z-10 -mx-5 mt-6 -mb-5 rounded-b-card border-t border-line bg-card px-5 py-3 sm:-mx-7 sm:-mb-7 sm:px-7">
+                <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
+                  <button type="button" className="btn btn-ghost" onClick={() => go('datos')}>Editar datos</button>
+                  <button type="button" className="btn btn-primary sm:min-w-64" onClick={() => void irAPagar()} disabled={pagando}>
+                    {pagando ? 'Generando tu cobro…' : `Pagar ${soles(importe.total)} con Mercado Pago`}
+                  </button>
+                </div>
+                {errorPago && (
+                  <p role="alert" className={`${ERROR} text-right`}>
+                    {errorPago}
+                  </p>
+                )}
               </div>
-              {errorPago && (
-                <p role="alert" className={`${ERROR} text-right`}>
-                  {errorPago}
-                </p>
-              )}
-              <p className="mt-3 text-center text-xs text-muted sm:text-right">
-                Al pulsar «Pagar» aceptas los{' '}
-                <a className="underline" href="#terminos" target="_blank" rel="noopener noreferrer">
-                  Términos y condiciones<span className="sr-only"> (se abre en una pestaña nueva)</span>
-                </a>
-                . Te llevaremos a la página segura de Mercado Pago.
-              </p>
+              <p className="mt-3 text-center text-xs text-muted sm:text-right">Te llevaremos a la página segura de Mercado Pago.</p>
             </div>
           )}
 
@@ -389,6 +363,35 @@ export function PublishFlow() {
             />
           )}
         </div>
+
+        {REAL ? (
+          PAGO_MODO === 'produccion' ? null : (
+            <div role="note" className="aviso mt-5">
+              <strong>Modo de pruebas.</strong> El pago se hace en el entorno de pruebas de Mercado Pago y no se cobra dinero real. Usa la tarjeta de prueba que muestra el panel de Mercado Pago (titular «APRO» para un pago aprobado).
+            </div>
+          )
+        ) : (
+        <div role="note" className="aviso mt-5">
+          <strong>Simulación de diseño.</strong> No se conecta a Mercado Pago ni a n8n y no se cobra nada. Elige qué resultado quieres ver:
+          <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label="Resultado a simular">
+            {(Object.keys(ESCENARIOS) as Escenario[]).map((k) => (
+              <button
+                key={k}
+                type="button"
+                role="radio"
+                aria-checked={escenario === k}
+                onClick={() => setEscenario(k)}
+                className={`min-h-9 cursor-pointer rounded-full border px-3 text-xs font-semibold ${
+                  escenario === k ? 'border-primary bg-primary text-white' : 'border-input-line bg-card text-ink hover:border-focus'
+                }`}
+              >
+                {ESCENARIOS[k].etiqueta}
+              </button>
+            ))}
+          </div>
+        </div>
+        )}
+
       </div>
       {termsOpen && <TermsModal onClose={() => setTermsOpen(false)} />}
     </section>

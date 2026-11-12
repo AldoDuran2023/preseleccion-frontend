@@ -4,7 +4,7 @@
  * solo si el pago queda aprobado. Aquí no se llama a Mercado Pago ni a n8n: todo es local, para validar el diseño.
  */
 
-/** Precio base por convocatoria, sin IGV. Recomendado según la comparativa con el mercado (ver PriceCompare). */
+/** Precio base por convocatoria, sin IGV. Valor de ejemplo del proyecto académico. */
 export const PRECIO_BASE = 69;
 export const IGV = 0.18;
 export const VIGENCIA_HORAS = 48;
@@ -49,7 +49,10 @@ export const soles = (n: number) => `S/ ${n.toLocaleString('es-PE', { minimumFra
 export interface PublicarValues {
   puesto: string;
   descripcion: string;
+  /** Requisitos obligatorios, uno por línea. */
   requisitos: string;
+  /** Requisitos deseables, uno por línea (opcional). */
+  deseables: string;
   ruc: string;
   razonSocial: string;
   correoFacturacion: string;
@@ -64,6 +67,7 @@ export const EMPTY_PUBLICAR: PublicarValues = {
   puesto: '',
   descripcion: '',
   requisitos: '',
+  deseables: '',
   ruc: '',
   razonSocial: '',
   correoFacturacion: '',
@@ -90,6 +94,8 @@ export function validatePublicarField(f: PublicarField, v: PublicarValues): stri
       return v.descripcion.trim().length >= 20 ? '' : 'Describe el puesto en al menos 20 caracteres.';
     case 'requisitos':
       return v.requisitos.split('\n').some((l) => l.trim()) ? '' : 'Agrega al menos un requisito (uno por línea).';
+    case 'deseables':
+      return '';
     case 'ruc':
       return rucValido(v.ruc.trim()) ? '' : 'El RUC debe tener 11 dígitos y ser válido.';
     case 'razonSocial':

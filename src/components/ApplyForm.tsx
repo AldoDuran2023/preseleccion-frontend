@@ -183,7 +183,7 @@ export function ApplyForm({ items, status, onRetry }: Props) {
                   <option value="">{status === 'loading' ? 'Cargando convocatorias…' : 'Selecciona una convocatoria'}</option>
                   {activas.map((c) => (
                     <option key={c.key} value={c.puesto}>
-                      {c.puesto}
+                      {c.empresa ? `${c.puesto} · ${c.empresa}` : c.puesto}
                     </option>
                   ))}
                 </select>

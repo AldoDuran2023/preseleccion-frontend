@@ -11,3 +11,8 @@ export const PAGO_URL = import.meta.env.VITE_N8N_PAGO_URL ?? '';
 export const ESTADO_URL = import.meta.env.VITE_N8N_ESTADO_URL ?? '';
 /** `prueba` (sandbox de Mercado Pago: se muestra un aviso con la tarjeta de prueba) o `produccion`. */
 export const PAGO_MODO = import.meta.env.VITE_PAGO_MODO || 'prueba';
+/** Webhooks POST de cuentas de empresa (crear cuenta / entrar). Vacíos = las cuentas se guardan solo en este navegador. */
+export const REGISTRO_URL = import.meta.env.VITE_N8N_REGISTRO_URL ?? '';
+export const ACCESO_URL = import.meta.env.VITE_N8N_ACCESO_URL ?? '';
+/** Webhook POST del panel de empresas (datos y revisiones desde Notion, con el token de sesión). Vacío = datos de ejemplo locales. */
+export const PANEL_URL = import.meta.env.VITE_N8N_PANEL_URL ?? '';

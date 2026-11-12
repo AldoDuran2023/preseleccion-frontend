@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { cerrarSesion, restablecerDemo, setLatencia } from '../lib/panelApi';
+import { cerrarSesion, restablecerDemo, setLatencia, usarServidorDeCuentas } from '../lib/panelApi';
 import { EmpresaPanel } from './EmpresaPanel';
 
 beforeEach(() => {
+  usarServidorDeCuentas('', '');
   setLatencia(0);
   cerrarSesion();
   restablecerDemo();
@@ -36,18 +37,50 @@ describe('EmpresaPanel', () => {
   it('permite guardar la decisión sobre un postulante y cerrar la sesión', async () => {
     await entrarComo(/Agroexport/);
     await screen.findByRole('heading', { name: 'Agroexport Huaraz S.A.' });
-    const select = (await screen.findAllByLabelText('Tu decisión'))[0] as HTMLSelectElement;
-    fireEvent.change(select, { target: { value: 'No preseleccionado' } });
-    fireEvent.click(screen.getAllByRole('button', { name: 'Guardar cambio' })[0]);
-    await waitFor(() => expect(screen.getAllByText('Revisión guardada.').length).toBeGreaterThan(0));
+    // Los postulantes se listan en filas; la revisión se hace en un panel lateral.
+    const filas = await screen.findByRole('list', { name: 'Postulantes' });
+    fireEvent.click(filas.querySelector('button')!);
+    const panel = await screen.findByRole('dialog');
+    fireEvent.click(within(panel).getByRole('radio', { name: /^No preseleccionado/ }));
+    fireEvent.click(within(panel).getByRole('button', { name: /Guardar cambio/ }));
+    await waitFor(() => expect(screen.getAllByText(/Revisión de .* guardada\./).length).toBeGreaterThan(0));
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }));
     expect(screen.getByRole('heading', { name: 'Accede a tu panel' })).toBeTruthy();
   });
 
+  it('crea una cuenta nueva, ve el panel vacío y luego entra con su contraseña', async () => {
+    render(<EmpresaPanel />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Crear cuenta' }));
+    expect(screen.getByRole('heading', { name: 'Crea la cuenta de tu empresa' })).toBeTruthy();
+    const poner = (l: RegExp, v: string) => fireEvent.change(screen.getByLabelText(l), { target: { value: v } });
+    poner(/razón social/i, 'Panadería Sol S.A.C.');
+    poner(/^RUC/, '123');
+    poner(/persona responsable/i, 'Ana Ríos');
+    poner(/correo de la empresa/i, 'ana@panaderiasol.example.com');
+    poner(/^Contraseña/, 'secreta123');
+    fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta y entrar' }));
+    expect(await screen.findByText('El RUC debe tener 11 dígitos y ser válido.')).toBeTruthy();
+
+    poner(/^RUC/, '20512345671');
+    fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta y entrar' }));
+    expect(await screen.findByRole('heading', { name: 'Panadería Sol S.A.C.' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Aún no tienes convocatorias' })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }));
+    fireEvent.change(screen.getByLabelText(/correo de acceso/i), { target: { value: 'ana@panaderiasol.example.com' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
+    expect(await screen.findByText('Escribe tu contraseña.')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(/^Contraseña/), { target: { value: 'secreta123' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
+    expect(await screen.findByRole('heading', { name: 'Panadería Sol S.A.C.' })).toBeTruthy();
+  });
+
   it('también entra escribiendo el correo', async () => {
     render(<EmpresaPanel />);
-    fireEvent.change(screen.getByLabelText(/escribe el correo de acceso/i), { target: { value: 'seleccion@vidasana.example.com' } });
+    fireEvent.change(screen.getByLabelText(/correo de acceso/i), { target: { value: 'seleccion@vidasana.example.com' } });
     fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
     expect(await screen.findByRole('heading', { name: 'Clínica Vida Sana E.I.R.L.' })).toBeTruthy();
   });

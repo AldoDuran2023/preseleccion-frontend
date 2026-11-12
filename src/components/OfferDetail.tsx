@@ -47,6 +47,11 @@ export function OfferDetail({ convocatoria: c, formUrl, showApply = true, headin
         <h3 id={headingId} className="text-[1.4rem] lg:text-[1.6rem]">
           {c.puesto}
         </h3>
+        {c.empresa && (
+          <p className="-mt-1 text-[0.95rem] text-muted">
+            Empresa: <strong className="font-semibold text-title">{c.empresa}</strong>
+          </p>
+        )}
         {showApply && <ApplyButton puesto={c.puesto} formUrl={formUrl} />}
       </header>
 

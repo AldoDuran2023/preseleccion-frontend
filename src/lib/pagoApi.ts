@@ -10,6 +10,8 @@ export interface DatosPublicacion {
   descripcion: string;
   /** Requisitos obligatorios, uno por línea. */
   requisitosObligatorios: string;
+  /** Requisitos deseables, uno por línea (opcional). */
+  requisitosDeseables?: string;
 }
 
 export type ResultadoCobro =

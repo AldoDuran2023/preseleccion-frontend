@@ -27,6 +27,11 @@ export function OfferListItem({ convocatoria: c, selected, query, onSelect }: Pr
         <span className="mt-1 line-clamp-1 text-[1.05rem] leading-6 font-semibold text-title">
           <Highlight text={c.puesto} query={query} />
         </span>
+        {c.empresa && (
+          <span className="line-clamp-1 text-sm font-medium text-muted">
+            <Highlight text={c.empresa} query={query} />
+          </span>
+        )}
         <span className="line-clamp-2 min-h-10 text-sm leading-5 text-muted">
           <Highlight text={c.descripcion} query={query} />
         </span>

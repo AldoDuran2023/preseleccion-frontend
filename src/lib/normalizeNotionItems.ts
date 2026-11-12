@@ -8,6 +8,7 @@ const UUID = /^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$
 
 const FIELDS = {
   puesto: ['puesto', 'name', 'title'],
+  empresa: ['empresa'],
   id: ['idconvocatoria', 'id'],
   estado: ['estado', 'status'],
   descripcion: ['descripcion', 'description'],
@@ -129,6 +130,7 @@ export function normalizeNotionItems(raw: unknown): Convocatoria[] {
       key: `${idConvocatoria}-${position}`,
       idConvocatoria,
       puesto,
+      empresa: pick(lookups, FIELDS.empresa, (t) => !!t && !UUID.test(t)) || undefined,
       estado: pick(lookups, FIELDS.estado) || DEFAULT_ESTADO,
       descripcion: pick(lookups, FIELDS.descripcion) || DEFAULT_DESCRIPCION,
       obligatorios: splitRequisitos(pick(lookups, FIELDS.obligatorios)),

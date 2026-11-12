@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it } from 'vitest';
-import { cerrarSesion, guardarRevision, iniciarSesion, listarConvocatorias, listarPostulaciones, obtenerSesion, perfilFacturacion, restablecerDemo, setLatencia } from './panelApi';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cerrarSesion, crearCuenta, guardarRevision, iniciarSesion, listarConvocatorias, listarPostulaciones, obtenerCv, obtenerSesion, perfilFacturacion, restablecerDemo, setLatencia, usarServidorDeCuentas } from './panelApi';
 import { CONVOCATORIAS, EMPRESAS, POSTULACIONES } from './panelData';
 import { rucValido } from './pago';
 import type { SesionEmpresa } from '../types/panel';
@@ -15,6 +15,7 @@ async function entrar(correo: string): Promise<SesionEmpresa> {
 }
 
 beforeEach(() => {
+  usarServidorDeCuentas('', '');
   setLatencia(0);
   cerrarSesion();
   restablecerDemo();
@@ -107,5 +108,138 @@ describe('revisión por la empresa', () => {
     expect((await guardarRevision(s, 'POST-D01', { resultadoFinal: 'Preseleccionado', nota: '' })).revision).toBe('Confirmada');
     restablecerDemo();
     expect((await listarPostulaciones(s, 'CONV-D01')).find((p) => p.id === 'POST-D01')?.revision).toBe('Pendiente');
+  });
+});
+
+describe('crear cuenta', () => {
+  const datos = { razonSocial: 'Panadería Sol S.A.C.', ruc: '20512345671', representante: 'Ana Ríos', correo: 'Ana@PanaderiaSol.example.com', telefono: '', clave: 'secreta123' };
+
+  it('registra la empresa, abre la sesión y no ve datos de otras', async () => {
+    const r = await crearCuenta(datos);
+    if (!r.ok) throw new Error(r.error);
+    expect(r.sesion.correo).toBe('ana@panaderiasol.example.com');
+    expect(obtenerSesion()?.empresaId).toBe(r.sesion.empresaId);
+    expect(await listarConvocatorias(r.sesion)).toEqual([]);
+    await expect(listarPostulaciones(r.sesion, 'CONV-D01')).rejects.toThrow('prohibido');
+    expect(perfilFacturacion(r.sesion).correoFacturacion).toBe('ana@panaderiasol.example.com');
+  });
+
+  it('después entra solo con la contraseña correcta', async () => {
+    await crearCuenta(datos);
+    cerrarSesion();
+    expect(await iniciarSesion(datos.correo, 'otra-clave')).toEqual({ ok: false, error: 'Correo o contraseña incorrectos.' });
+    expect(await iniciarSesion(datos.correo)).toEqual({ ok: false, error: 'Escribe tu contraseña.' });
+    expect((await iniciarSesion(datos.correo, datos.clave)).ok).toBe(true);
+  });
+
+  it('no guarda la contraseña en claro', async () => {
+    await crearCuenta(datos);
+    expect(window.localStorage.getItem('alfalobo-cuentas')).not.toContain(datos.clave);
+  });
+
+  it('valida los datos y rechaza correos o RUC repetidos', async () => {
+    expect((await crearCuenta({ ...datos, ruc: '123' })).ok).toBe(false);
+    expect(await crearCuenta({ ...datos, clave: 'corta' })).toEqual({ ok: false, error: 'La contraseña debe tener al menos 8 caracteres.' });
+    expect((await crearCuenta({ ...datos, correo: 'rrhh@techandes.example.com' })).ok).toBe(false);
+    await crearCuenta(datos);
+    expect(await crearCuenta({ ...datos, ruc: '20600000226' })).toEqual({ ok: false, error: 'Ya existe una cuenta con ese correo o ese RUC. Entra con tu contraseña.' });
+    expect(await crearCuenta({ ...datos, correo: 'otro@x.example.com' })).toEqual({ ok: false, error: 'Ya existe una cuenta con ese RUC.' });
+  });
+});
+
+describe('cuentas guardadas en Notion (servidor)', () => {
+  const datos = { razonSocial: 'Panadería Sol S.A.C.', ruc: '20512345671', representante: 'Ana Ríos', correo: 'ana@panaderiasol.example.com', telefono: '', clave: 'secreta123' };
+  const empresa = { empresaId: 'EMP-UX1', razonSocial: datos.razonSocial, ruc: datos.ruc, representante: datos.representante, correo: datos.correo, correoFacturacion: datos.correo };
+  const responder = (status: number, cuerpo: unknown) => vi.fn().mockResolvedValue({ ok: status < 400, status, json: async () => cuerpo });
+
+  beforeEach(() => usarServidorDeCuentas('https://n8n.test/registro', 'https://n8n.test/acceso'));
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('crear cuenta envía la contraseña al servidor (que la hashea) y no la guarda en el navegador', async () => {
+    const f = responder(200, { status: 'ok', empresa });
+    vi.stubGlobal('fetch', f);
+    const r = await crearCuenta(datos);
+    if (!r.ok) throw new Error(r.error);
+    expect(f.mock.calls[0][0]).toBe('https://n8n.test/registro');
+    expect(JSON.parse(f.mock.calls[0][1].body).clave).toBe('secreta123');
+    expect(r.sesion.empresaId).toBe('EMP-UX1');
+    expect(obtenerSesion()?.remota).toBe(true);
+    expect(window.localStorage.getItem('alfalobo-cuentas')).toBeNull();
+    expect(JSON.stringify(window.sessionStorage)).not.toContain('secreta123');
+  });
+
+  it('entrar consulta al servidor y muestra su mensaje si falla', async () => {
+    vi.stubGlobal('fetch', responder(401, { status: 'error', message: 'Correo o contraseña incorrectos.' }));
+    expect(await iniciarSesion(datos.correo, 'mala')).toEqual({ ok: false, error: 'Correo o contraseña incorrectos.' });
+    expect(obtenerSesion()).toBeNull();
+    vi.stubGlobal('fetch', responder(200, { status: 'ok', empresa }));
+    expect((await iniciarSesion(datos.correo, 'secreta123')).ok).toBe(true);
+  });
+
+  it('las empresas de ejemplo siguen entrando sin llamar al servidor, y un fallo de red da un mensaje claro', async () => {
+    const f = vi.fn().mockRejectedValue(new Error('red'));
+    vi.stubGlobal('fetch', f);
+    expect((await iniciarSesion('rrhh@techandes.example.com')).ok).toBe(true);
+    expect(f).not.toHaveBeenCalled();
+    const r = await iniciarSesion('otra@empresa.example.com', 'x');
+    expect(r.ok).toBe(false);
+  });
+});
+
+describe('panel con datos de Notion (servidor)', () => {
+  const conv = { id: 'CONV-X1', empresaId: 'EMP-UX1', puesto: 'Soporte TI', descripcion: '', obligatorios: [], deseables: [], estado: 'Activa', estadoPago: 'Activa', inicio: '2026-10-04', cierre: '2026-10-06', activacion: null, enlaceVence: null, tope: 0 };
+  const post = { id: 'p1', convocatoriaId: 'CONV-X1', empresaId: 'EMP-UX1', nombre: 'Ana', dni: '1', correo: 'a@x.pe', telefono: '', resultado: 'Revisión manual', confianza: 'Media', cumple: true, reqObligatorios: [], reqDeseables: [], observaciones: '', resultadoFinal: null, revision: 'Pendiente', nota: '-', revisadoPor: '', fechaAnalisis: '2026-11-12', fechaRevision: null };
+  const sesion = { empresaId: 'EMP-UX1', razonSocial: 'X', ruc: '20512345671', representante: 'Ana', correo: 'x@x.pe', expiraEn: Date.now() + 3600_000, remota: true, token: 't'.repeat(64) };
+  const resp = (status: number, cuerpo: unknown) => ({ ok: status < 400, status, json: async () => cuerpo });
+
+  beforeEach(() => usarServidorDeCuentas('', '', 'https://n8n.test/panel'));
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('trae convocatorias y postulaciones de Notion con el token, y calcula los conteos', async () => {
+    const f = vi.fn().mockResolvedValue(resp(200, { status: 'ok', convocatorias: [conv], postulaciones: [post] }));
+    vi.stubGlobal('fetch', f);
+    const cs = await listarConvocatorias(sesion);
+    expect(JSON.parse(f.mock.calls[0][1].body)).toEqual({ accion: 'datos', token: sesion.token });
+    expect(cs[0]).toMatchObject({ id: 'CONV-X1', total: 1, revisionManual: 1, pendientesDeRevision: 1 });
+    const ps = await listarPostulaciones(sesion, 'CONV-X1');
+    expect(ps[0].nota).toBe('');
+    expect(f).toHaveBeenCalledTimes(1);
+    await expect(listarPostulaciones(sesion, 'CONV-AJENA')).rejects.toThrow('prohibido');
+  });
+
+  it('guarda la revisión en el servidor y actualiza lo que ve la empresa', async () => {
+    const f = vi
+      .fn()
+      .mockResolvedValueOnce(resp(200, { status: 'ok', convocatorias: [conv], postulaciones: [post] }))
+      .mockResolvedValueOnce(resp(200, { status: 'ok', revision: { resultadoFinal: 'Preseleccionado', nota: 'Buen perfil', revision: 'Modificada', revisadoPor: 'Ana', fechaRevision: '2026-11-12' } }));
+    vi.stubGlobal('fetch', f);
+    await listarConvocatorias(sesion);
+    const p = await guardarRevision(sesion, 'p1', { resultadoFinal: 'Preseleccionado', nota: 'Buen perfil' });
+    expect(JSON.parse(f.mock.calls[1][1].body)).toMatchObject({ accion: 'revisar', postulacionId: 'p1', resultadoFinal: 'Preseleccionado', token: sesion.token });
+    expect(p).toMatchObject({ resultadoFinal: 'Preseleccionado', revision: 'Modificada', nota: 'Buen perfil' });
+    expect((await listarPostulaciones(sesion, 'CONV-X1'))[0].revision).toBe('Modificada');
+  });
+
+  it('si el servidor rechaza el token, cierra la sesión', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(resp(401, { status: 'error', message: 'sesion-expirada' })));
+    await expect(listarConvocatorias(sesion)).rejects.toThrow('sesion-expirada');
+    expect(obtenerSesion()).toBeNull();
+  });
+
+  it('descarga el CV pidiéndolo al servidor con el token, y traduce los errores', async () => {
+    const pdf = new Blob(['%PDF-1.4'], { type: 'application/pdf' });
+    const f = vi.fn().mockResolvedValue({ ok: true, status: 200, blob: async () => pdf });
+    vi.stubGlobal('fetch', f);
+    expect(await obtenerCv(sesion, 'p1')).toBe(pdf);
+    expect(JSON.parse(f.mock.calls[0][1].body)).toEqual({ accion: 'cv', postulacionId: 'p1', token: sesion.token });
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 404, blob: async () => pdf }));
+    await expect(obtenerCv(sesion, 'p1')).rejects.toThrow('sin-cv');
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 403, blob: async () => pdf }));
+    await expect(obtenerCv(sesion, 'p1')).rejects.toThrow('prohibido');
+  });
+
+  it('las cuentas de ejemplo no tienen CV que abrir', async () => {
+    const demo = { ...sesion, remota: undefined, token: undefined };
+    await expect(obtenerCv(demo, 'p1')).rejects.toThrow('sin-cv');
   });
 });

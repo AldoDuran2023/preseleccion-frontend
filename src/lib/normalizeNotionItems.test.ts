@@ -88,4 +88,15 @@ describe('normalizeNotionItems', () => {
     ]);
     expect(c.obligatorios).toEqual(['Git', 'Docker', 'Linux', 'Redes', 'SQL']);
   });
+
+  it('lee la empresa que publica y la omite si viene vacía o como un id de Notion', () => {
+    const [a, b, c] = normalizeNotionItems([
+      { property_puesto: 'Soporte TI', empresa: 'Prueba Clave S.A.C.' },
+      { property_puesto: 'Sin empresa', empresa: '' },
+      { property_puesto: 'Id crudo', empresa: '41615e86-aedb-8119-bc6a-e69f73b80eb5' },
+    ]);
+    expect(a.empresa).toBe('Prueba Clave S.A.C.');
+    expect(b.empresa).toBeUndefined();
+    expect(c.empresa).toBeUndefined();
+  });
 });

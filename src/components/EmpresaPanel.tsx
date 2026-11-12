@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useMediaQuery } from '../hooks/useMediaQuery';
+import { paginate } from '../lib/paginate';
+import { fold } from '../lib/filterConvocatorias';
 import {
   cerrarSesion,
+  cvDisponible,
   guardarRevision,
   listarConvocatorias,
   listarPostulaciones,
+  obtenerCv,
   obtenerSesion,
   restablecerDemo,
   vigenteDe,
@@ -12,7 +16,9 @@ import {
 } from '../lib/panelApi';
 import type { PostulacionEmpresa, Resultado, SesionEmpresa } from '../types/panel';
 import { EmpresaLogin } from './EmpresaLogin';
-import { PostulanteCard, fecha } from './PostulanteCard';
+import { Paginator } from './Paginator';
+import { PostulanteFila, PostulantePanel, fecha, type ModoCv } from './PostulanteCard';
+import { RevisionDrawer } from './RevisionDrawer';
 
 const BADGE = 'rounded-md px-2 py-0.5 text-xs font-semibold';
 const CHIP = 'min-h-9 cursor-pointer rounded-full border px-3 text-xs font-semibold';
@@ -24,6 +30,9 @@ function publicacion(c: ConvocatoriaConConteo): { texto: string; clase: string }
   if (c.estadoPago === 'Expirado') return { texto: 'Cobro vencido', clase: 'border border-danger/40 bg-card text-danger' };
   return { texto: c.estadoPago, clase: 'bg-badge text-badge-ink' };
 }
+
+const CONV_POR_PAGINA = 5;
+const POST_POR_PAGINA = 8;
 
 type Filtro = 'todos' | 'pendientes' | Resultado;
 
@@ -55,6 +64,7 @@ function Contenido({ sesion, onSalir }: { sesion: SesionEmpresa; onSalir: (mensa
   const [convs, setConvs] = useState<ConvocatoriaConConteo[] | null>(null);
   const [selId, setSelId] = useState<string | null>(null);
   const [error, setError] = useState('');
+  const [pagConv, setPagConv] = useState(1);
 
   const cargar = useCallback(async () => {
     try {
@@ -75,6 +85,8 @@ function Contenido({ sesion, onSalir }: { sesion: SesionEmpresa; onSalir: (mensa
 
   const sel = convs?.find((c) => c.id === selId) ?? null;
   const totales = useMemo(() => (convs ?? []).reduce((a, c) => ({ total: a.total + c.total, pend: a.pend + c.pendientesDeRevision }), { total: 0, pend: 0 }), [convs]);
+
+  const paginaConv = paginate(convs ?? [], pagConv, CONV_POR_PAGINA);
 
   const elegir = (id: string) => {
     setSelId(id);
@@ -104,19 +116,25 @@ function Contenido({ sesion, onSalir }: { sesion: SesionEmpresa; onSalir: (mensa
           </div>
         </header>
 
+        {sesion.remota ? (
+          <p role="note" className="aviso mt-5">
+            Solo ves las convocatorias y postulantes de tu empresa. Tus decisiones se guardan en tu cuenta y cada postulante se muestra solo si aceptó compartir sus datos con la empresa.
+          </p>
+        ) : (
         <div role="note" className="aviso mt-5">
-          <strong>Demostración con datos ficticios.</strong> Solo ves las convocatorias y postulantes de tu empresa; las decisiones que guardes quedan en este navegador.{' '}
-          <button
-            type="button"
-            className="cursor-pointer font-semibold text-primary-2 underline"
-            onClick={() => {
-              restablecerDemo();
-              void cargar();
-            }}
-          >
-            Restablecer datos de la demostración
-          </button>
-        </div>
+            <strong>Demostración con datos ficticios.</strong> Solo ves las convocatorias y postulantes de tu empresa; las decisiones que guardes quedan en este navegador.{' '}
+            <button
+              type="button"
+              className="cursor-pointer font-semibold text-primary-2 underline"
+              onClick={() => {
+                restablecerDemo();
+                void cargar();
+              }}
+            >
+              Restablecer datos de la demostración
+            </button>
+          </div>
+        )}
 
         {error && (
           <p role="alert" className="mt-5 text-danger">
@@ -145,8 +163,9 @@ function Contenido({ sesion, onSalir }: { sesion: SesionEmpresa; onSalir: (mensa
               {convs.length} {convs.length === 1 ? 'convocatoria' : 'convocatorias'} · {totales.total} postulaciones · <strong className="text-onbg">{totales.pend} por revisar</strong>
             </p>
             <div className="mt-4 grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
+              <div className="min-w-0">
               <ul aria-label="Tus convocatorias" className="space-y-3">
-                {convs.map((c) => {
+                {paginaConv.items.map((c) => {
                   const pub = publicacion(c);
                   const activo = c.id === selId;
                   return (
@@ -172,6 +191,8 @@ function Contenido({ sesion, onSalir }: { sesion: SesionEmpresa; onSalir: (mensa
                   );
                 })}
               </ul>
+              <Paginator pagina={paginaConv} onPage={setPagConv} cosas="convocatorias" />
+              </div>
 
               <div id="panel-detalle" className="min-w-0 scroll-mt-24">
                 {sel && <Detalle key={sel.id} sesion={sesion} conv={sel} onCambio={cargar} onSalir={onSalir} />}
@@ -186,8 +207,12 @@ function Contenido({ sesion, onSalir }: { sesion: SesionEmpresa; onSalir: (mensa
 
 function Detalle({ sesion, conv, onCambio, onSalir }: { sesion: SesionEmpresa; conv: ConvocatoriaConConteo; onCambio: () => Promise<void>; onSalir: (m?: string) => void }) {
   const [lista, setLista] = useState<PostulacionEmpresa[] | null>(null);
-  const [filtro, setFiltro] = useState<Filtro>('todos');
+  const [filtro, setFiltro] = useState<Filtro | null>(null);
+  const [busqueda, setBusqueda] = useState('');
+  const [pagina, setPagina] = useState(1);
+  const [abierta, setAbierta] = useState<string | null>(null);
   const [error, setError] = useState('');
+  const [guardado, setGuardado] = useState('');
   const pub = publicacion(conv);
 
   useEffect(() => {
@@ -210,14 +235,61 @@ function Detalle({ sesion, conv, onCambio, onSalir }: { sesion: SesionEmpresa; c
     await onCambio();
   };
 
-  const visibles = (lista ?? []).filter((p) => (filtro === 'todos' ? true : filtro === 'pendientes' ? p.revision === 'Pendiente' : vigenteDe(p) === filtro));
+  /** Abre o descarga el CV pidiéndolo al servidor; la pestaña se abre antes de esperar para que el navegador no la bloquee. */
+  const verCv = async (id: string, modo: ModoCv, nombre: string) => {
+    const ventana = modo === 'ver' ? window.open('', '_blank') : null;
+    try {
+      const blob = await obtenerCv(sesion, id);
+      const url = URL.createObjectURL(blob);
+      if (modo === 'ver') {
+        if (ventana) {
+          ventana.opener = null;
+          ventana.location.href = url;
+        } else window.open(url, '_blank');
+      } else {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `CV - ${nombre}.${blob.type.includes('pdf') ? 'pdf' : blob.type.includes('wordprocessingml') ? 'docx' : 'bin'}`;
+        a.click();
+      }
+      setTimeout(() => URL.revokeObjectURL(url), 120_000);
+    } catch (e) {
+      ventana?.close();
+      if (e instanceof Error && e.message === 'sesion-expirada') onSalir('Tu sesión venció. Vuelve a entrar.');
+      throw e;
+    }
+  };
+
+  const pendientes = (lista ?? []).filter((p) => p.revision === 'Pendiente').length;
+  // Al entrar se muestra lo que falta por revisar; si ya no queda nada, todo.
+  const filtroActivo: Filtro = filtro ?? (pendientes > 0 ? 'pendientes' : 'todos');
+  const q = fold(busqueda.trim());
+  const visibles = (lista ?? []).filter(
+    (p) =>
+      (filtroActivo === 'todos' ? true : filtroActivo === 'pendientes' ? p.revision === 'Pendiente' : vigenteDe(p) === filtroActivo) &&
+      (!q || fold(`${p.nombre} ${p.dni} ${p.correo}`).includes(q)),
+  );
+  const cuenta = (r: Resultado) => (lista ?? []).filter((p) => vigenteDe(p) === r).length;
   const FILTROS: { id: Filtro; etiqueta: string }[] = [
+    { id: 'pendientes', etiqueta: `Por revisar (${pendientes})` },
     { id: 'todos', etiqueta: `Todos (${lista?.length ?? 0})` },
-    { id: 'pendientes', etiqueta: `Por revisar (${(lista ?? []).filter((p) => p.revision === 'Pendiente').length})` },
-    { id: 'Preseleccionado', etiqueta: 'Preseleccionados' },
-    { id: 'Revisión manual', etiqueta: 'Revisión manual' },
-    { id: 'No preseleccionado', etiqueta: 'No preseleccionados' },
+    { id: 'Preseleccionado', etiqueta: `Preseleccionados (${cuenta('Preseleccionado')})` },
+    { id: 'Revisión manual', etiqueta: `Revisión manual (${cuenta('Revisión manual')})` },
+    { id: 'No preseleccionado', etiqueta: `No preseleccionados (${cuenta('No preseleccionado')})` },
   ];
+  const pag = paginate(visibles, pagina, POST_POR_PAGINA);
+  const idx = abierta ? visibles.findIndex((p) => p.id === abierta) : -1;
+  const actual = idx >= 0 ? visibles[idx] : null;
+  const abrirPorIndice = (i: number) => {
+    const p = visibles[i];
+    if (!p) return;
+    setAbierta(p.id);
+    setPagina(Math.floor(i / POST_POR_PAGINA) + 1);
+  };
+  const cambiarFiltro = (f: Filtro) => {
+    setFiltro(f);
+    setPagina(1);
+  };
 
   return (
     <div>
@@ -264,27 +336,95 @@ function Detalle({ sesion, conv, onCambio, onSalir }: { sesion: SesionEmpresa; c
 
       {lista && lista.length > 0 && (
         <>
-          <div className="mt-5 flex flex-wrap gap-2" role="radiogroup" aria-label="Filtrar postulaciones">
-            {FILTROS.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                role="radio"
-                aria-checked={filtro === f.id}
-                onClick={() => setFiltro(f.id)}
-                className={`${CHIP} ${filtro === f.id ? 'border-primary bg-primary text-white' : 'border-input-line bg-card text-ink hover:border-focus'}`}
-              >
-                {f.etiqueta}
-              </button>
-            ))}
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Filtrar postulaciones">
+              {FILTROS.map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={filtroActivo === f.id}
+                  onClick={() => cambiarFiltro(f.id)}
+                  className={`${CHIP} ${filtroActivo === f.id ? 'border-primary bg-primary text-white' : 'border-input-line bg-card text-ink hover:border-focus'}`}
+                >
+                  {f.etiqueta}
+                </button>
+              ))}
+            </div>
+            <div className="w-full sm:w-64">
+              <label htmlFor="buscar-postulante" className="sr-only">
+                Buscar postulante por nombre, DNI o correo
+              </label>
+              <input
+                id="buscar-postulante"
+                type="search"
+                className="field min-h-9 py-1.5 text-sm"
+                placeholder="Buscar nombre, DNI o correo…"
+                value={busqueda}
+                onChange={(e) => {
+                  setBusqueda(e.target.value);
+                  setPagina(1);
+                }}
+                autoComplete="off"
+              />
+            </div>
           </div>
-          <div className="mt-4 space-y-4">
-            {visibles.map((p) => (
-              <PostulanteCard key={p.id} p={p} onGuardar={guardar} />
-            ))}
-            {visibles.length === 0 && <p className="text-onbg-muted">Ninguna postulación coincide con este filtro.</p>}
-          </div>
+
+          {pendientes > 0 && filtroActivo === 'pendientes' && visibles.length > 0 && !q && (
+            <button type="button" className="btn btn-primary mt-4" onClick={() => abrirPorIndice(0)}>
+              Empezar a revisar ({pendientes})
+            </button>
+          )}
+
+          {visibles.length === 0 ? (
+            <p className="mt-4 rounded-card border border-line bg-card p-5 text-muted shadow-card">
+              {filtroActivo === 'pendientes' && !q ? '¡Al día! No tienes postulaciones por revisar.' : 'Ninguna postulación coincide con este filtro.'}{' '}
+              {filtroActivo !== 'todos' && (
+                <button type="button" className="cursor-pointer font-semibold text-primary-2 underline" onClick={() => { cambiarFiltro('todos'); setBusqueda(''); }}>
+                  Ver todas
+                </button>
+              )}
+            </p>
+          ) : (
+            <>
+              <ul aria-label="Postulantes" className="m-0 mt-4 grid list-none gap-2.5 p-0">
+                {pag.items.map((p) => (
+                  <PostulanteFila key={p.id} p={p} onAbrir={() => setAbierta(p.id)} />
+                ))}
+              </ul>
+              <Paginator pagina={pag} onPage={setPagina} cosas="postulantes" />
+            </>
+          )}
         </>
+      )}
+
+      <p role="status" className={guardado ? 'mt-3 text-sm font-medium text-ok-ink' : 'sr-only'}>
+        {guardado}
+      </p>
+
+      {actual && (
+        <RevisionDrawer
+          titulo={actual.nombre}
+          subtitulo={`DNI ${actual.dni} · ${actual.correo} · ${actual.telefono}`}
+          posicion={`${idx + 1} de ${visibles.length}`}
+          onClose={() => setAbierta(null)}
+          onAnterior={idx > 0 ? () => abrirPorIndice(idx - 1) : undefined}
+          onSiguiente={idx < visibles.length - 1 ? () => abrirPorIndice(idx + 1) : undefined}
+        >
+          <PostulantePanel
+            key={actual.id}
+            p={actual}
+            onGuardar={guardar}
+            onVerCv={cvDisponible(sesion) ? verCv : undefined}
+            haySiguiente={idx < visibles.length - 1}
+            onSiguiente={() => abrirPorIndice(idx + 1)}
+            onGuardado={(siguiente) => {
+              // El siguiente se calcula con la lista de antes de guardar, para que el filtro «Por revisar» no lo corra de lugar.
+              setGuardado(`Revisión de ${actual.nombre} guardada.`);
+              if (siguiente) setAbierta(visibles[idx + 1]?.id ?? null);
+            }}
+          />
+        </RevisionDrawer>
       )}
     </div>
   );

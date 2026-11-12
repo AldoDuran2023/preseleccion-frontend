@@ -63,4 +63,8 @@ export interface SesionEmpresa {
   representante: string;
   correo: string;
   expiraEn: number;
+  /** Cuenta guardada en Notion (no está en los datos de ejemplo locales). */
+  remota?: boolean;
+  /** Token de sesión emitido por el servidor para las cuentas guardadas en Notion. */
+  token?: string;
 }

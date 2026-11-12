@@ -9,6 +9,7 @@ import { HowItWorks } from './components/HowItWorks';
 import { OfferDetail } from './components/OfferDetail';
 import { OfferListItem } from './components/OfferListItem';
 import { OfferSheet } from './components/OfferSheet';
+import { Paginator } from './components/Paginator';
 import { TermsPage } from './components/TermsPage';
 import { PublishFlow } from './components/PublishFlow';
 import { PrivacyPolicy } from './components/PrivacyPolicy';
@@ -23,6 +24,9 @@ import { applyLinkProps } from './lib/applyLink';
 import { FORM_URL } from './lib/env';
 import { LAW_LINE } from './content/privacidad';
 import { filterConvocatorias } from './lib/filterConvocatorias';
+import { paginate } from './lib/paginate';
+
+const PAGE_SIZE = 6;
 
 const LAYOUT = 'mt-5 grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)]';
 const CHIP =
@@ -34,6 +38,7 @@ export default function App() {
   const [estadoSel, setEstadoSel] = useState('');
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [page, setPage] = useState(1);
   const debouncedQuery = useDebouncedValue(query, 200);
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const route = useHashRoute();
@@ -52,7 +57,17 @@ export default function App() {
   const estados = useMemo(() => [...new Set(items.map((i) => i.estado))], [items]);
   const estado = estados.includes(estadoSel) ? estadoSel : '';
   const filtered = useMemo(() => filterConvocatorias(items, debouncedQuery, estado), [items, debouncedQuery, estado]);
-  const selected = filtered.find((c) => c.key === selectedKey) ?? (isDesktop ? filtered[0] : undefined);
+  const pagina = paginate(filtered, page, PAGE_SIZE);
+  const selected = filtered.find((c) => c.key === selectedKey) ?? (isDesktop ? pagina.items[0] : undefined);
+
+  // Una búsqueda o filtro nuevo vuelve a la primera página.
+  useEffect(() => setPage(1), [debouncedQuery, estado]);
+
+  const goToPage = (n: number) => {
+    setPage(n);
+    // El listado cambia de largo: se vuelve a su cabecera para no dejar al usuario a mitad de la página nueva.
+    document.getElementById('conv-count')?.scrollIntoView({ block: 'start' });
+  };
 
   const clear = () => {
     setQuery('');
@@ -152,7 +167,7 @@ export default function App() {
             {status === 'success' && (
               <>
                 <div className="mt-5 flex flex-wrap items-center gap-2">
-                  <p className="mr-2 text-sm font-medium text-onbg">
+                  <p id="conv-count" className="mr-2 scroll-mt-24 text-sm font-medium text-onbg">
                     {filtered.length} de {items.length} convocatoria{items.length === 1 ? '' : 's'}
                   </p>
                   {query.trim() && (
@@ -189,8 +204,9 @@ export default function App() {
                   />
                 ) : (
                   <div className={LAYOUT.replace('mt-5', 'mt-3')}>
+                    <div className="min-w-0">
                     <ul className="grid list-none gap-3 p-0" aria-label="Listado de convocatorias">
-                      {filtered.map((c) => (
+                      {pagina.items.map((c) => (
                         <OfferListItem
                           key={c.key}
                           convocatoria={c}
@@ -203,6 +219,8 @@ export default function App() {
                         />
                       ))}
                     </ul>
+                    <Paginator pagina={pagina} onPage={goToPage} cosas="convocatorias" />
+                    </div>
 
                     {isDesktop && selected && (
                       <aside

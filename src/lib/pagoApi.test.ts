@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { consultarEstado, crearCobro, esEnlaceMp, guardarPendiente, leerPendiente } from './pagoApi';
 
-const datos = { correo: 'rrhh@techandes.example.com', puesto: 'Analista', descripcion: 'Descripción suficiente del puesto', requisitosObligatorios: 'SQL' };
+const datos = { correo: 'rrhh@techandes.example.com', puesto: 'Analista', descripcion: 'Descripción suficiente del puesto', requisitosObligatorios: 'SQL', requisitosDeseables: 'Power BI\nPython' };
 const respuesta = (body: unknown, ok = true) => ({ ok, status: ok ? 200 : 424, json: async () => body });
 
 afterEach(() => vi.unstubAllGlobals());
