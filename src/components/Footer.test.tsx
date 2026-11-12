@@ -10,6 +10,6 @@ describe('Footer', () => {
     render(<Footer />);
     expect(screen.getByRole('link', { name: 'Política de privacidad' }).getAttribute('href')).toBe('#privacidad');
     expect(screen.getByRole('link', { name: 'Ejercer mis derechos (ARCO)' }).getAttribute('href')).toBe('#derechos');
-    expect(screen.getByText(/Versión de la política: v1\.0/)).toBeTruthy();
+    expect(screen.getByText(/Versión de la política: v2\.0/)).toBeTruthy();
   });
 });

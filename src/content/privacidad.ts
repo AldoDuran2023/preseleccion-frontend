@@ -15,10 +15,10 @@ export interface PolicySection {
 export const LAW_LINE = 'Tus datos se tratan según la Ley N.° 29733';
 export const ACADEMIC_NOTICE = 'Proyecto académico: se usan datos de prueba de personas ficticias';
 export const CONSENT_NOTE =
-  'El consentimiento se otorga en el formulario de postulación, marcando la casilla de consentimiento.';
+  'El consentimiento se otorga en el formulario de postulación, marcando las casillas de consentimiento.';
 
 /** Fecha de la última actualización de los textos (AAAA-MM-DD). */
-export const LAST_UPDATED = '2026-10-28';
+export const LAST_UPDATED = '2026-11-11';
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
@@ -32,7 +32,7 @@ export function monthsLabel(months: string): string {
 }
 
 export const POLICY_INTRO =
-  'Esta política explica cómo recogemos, usamos, guardamos, compartimos y eliminamos tus datos personales cuando postulas a una convocatoria de Escuadrón Alfa Lobo. Se basa en la Ley N.° 29733, Ley de Protección de Datos Personales, y en su reglamento, aprobado por el D.S. N.° 016-2024-JUS. Al marcar la casilla de consentimiento del formulario, aceptas el tratamiento de tus datos tal como se describe aquí.';
+  'Esta política explica cómo recogemos, usamos, guardamos, compartimos y eliminamos tus datos personales cuando postulas a una convocatoria publicada en Escuadrón Alfa Lobo por una empresa. Se basa en la Ley N.° 29733, Ley de Protección de Datos Personales, y en su reglamento, aprobado por el D.S. N.° 016-2024-JUS. Al marcar las casillas de consentimiento del formulario, aceptas el tratamiento de tus datos y su entrega a la empresa de la convocatoria, tal como se describe aquí.';
 
 export function policySections(retentionMonths: string): PolicySection[] {
   const retention = monthsLabel(retentionMonths);
@@ -40,10 +40,11 @@ export function policySections(retentionMonths: string): PolicySection[] {
   return [
     {
       id: 'titular',
-      title: 'Titular del banco de datos y contacto',
-      lead: 'Quién es responsable de tus datos y cómo contactarlo.',
+      title: 'Quién trata tus datos y contacto',
+      lead: 'La plataforma y la empresa que publica la convocatoria; cómo contactarnos.',
       paragraphs: [
-        'El titular del banco de datos es el grupo Escuadrón Alfa Lobo, del proyecto académico de la Universidad Nacional Santiago Antúnez de Mayolo (UNASAM).',
+        'La plataforma la opera el grupo Escuadrón Alfa Lobo, del proyecto académico de la Universidad Nacional Santiago Antúnez de Mayolo (UNASAM). Alfa Lobo recibe tu postulación, ejecuta la preselección y guarda tus datos por encargo de la empresa que publicó la convocatoria.',
+        'La empresa que publica la convocatoria decide sobre su proceso de selección y recibe tus datos para ese fin. Su nombre aparece en la convocatoria que eliges.',
         'Para consultas sobre esta política o para ejercer tus derechos, puedes escribirnos al correo de contacto o usar el formulario de la sección «Derechos ARCO».',
       ],
     },
@@ -85,7 +86,7 @@ export function policySections(retentionMonths: string): PolicySection[] {
       title: 'Finalidad',
       lead: 'Tus datos sirven para una sola cosa: evaluar tu postulación.',
       paragraphs: [
-        'Usamos tus datos únicamente para registrar tu postulación y evaluarla frente a los requisitos de la convocatoria que elegiste (preselección de personal).',
+        'Usamos tus datos únicamente para registrar tu postulación, evaluarla frente a los requisitos de la convocatoria que elegiste y entregarla a la empresa que la publicó para su proceso de selección (preselección de personal).',
         'Usamos tu correo y tu teléfono para comunicarnos contigo sobre tu postulación.',
         'No usamos tus datos para publicidad, no los vendemos ni los cedemos a terceros con otros fines, y no los usamos para entrenar modelos de inteligencia artificial.',
         'No reutilizamos tu postulación en otras convocatorias distintas de la que elegiste.',
@@ -96,26 +97,40 @@ export function policySections(retentionMonths: string): PolicySection[] {
       title: 'Consentimiento',
       lead: 'Tratamos tus datos porque tú nos lo permites en el formulario.',
       paragraphs: [
-        'Tratamos tus datos con tu consentimiento previo, informado, expreso e inequívoco, que das en el formulario de postulación marcando la casilla de consentimiento. La casilla aparece sin marcar y solo la marcas tú.',
+        'Tratamos tus datos con tu consentimiento previo, informado, expreso e inequívoco, que das en el formulario de postulación marcando dos casillas: una para el tratamiento de tus datos y su envío a proveedores en el extranjero, y otra, aparte, para entregar tu postulación a la empresa de la convocatoria. Las casillas aparecen sin marcar y solo las marcas tú; si no marcas ambas, no puedes postular.',
         'Registramos la fecha de tu aceptación y la versión de esta política que aceptaste.',
         'Puedes retirar tu consentimiento en cualquier momento escribiéndonos. El retiro no afecta el tratamiento realizado antes de que lo pidas, pero implica que dejaremos de evaluar tu postulación.',
       ],
     },
     {
+      id: 'destinatarios',
+      title: 'Con quién compartimos tus datos',
+      lead: 'Solo con la empresa de la convocatoria que elegiste.',
+      paragraphs: ['Tu postulación se entrega a quienes la necesitan para el proceso de selección:'],
+      items: [
+        'La empresa que publicó la convocatoria: tus datos de contacto, tu CV, el resultado de la preselección y los criterios evaluados.',
+        'Otras empresas: nunca. Cada empresa solo ve las postulaciones a sus propias convocatorias.',
+        'Proveedores técnicos que procesan los datos por encargo nuestro (ver «Encargados y transferencia internacional»).',
+      ],
+      closing: [
+        'La empresa se compromete, en los términos que acepta al comprar el servicio, a usar tus datos solo para ese proceso de selección, a no cederlos y a eliminarlos al vencer el plazo de conservación.',
+      ],
+    },
+    {
       id: 'ia',
       title: 'Uso de inteligencia artificial',
-      lead: 'La IA solo ayuda a preseleccionar; una persona decide.',
+      lead: 'La IA solo ayuda a preseleccionar; la empresa decide.',
       paragraphs: [
         'Una herramienta de inteligencia artificial (IA) compara la información de tu CV con los requisitos de la convocatoria y clasifica cada postulación en uno de tres niveles:',
       ],
       items: [
         'Preseleccionado: tu perfil parece cumplir los criterios iniciales.',
-        'Revisión manual: una persona del equipo revisa tu caso con más detalle.',
+        'Revisión manual: una persona de la empresa revisa tu caso con más detalle.',
         'No preseleccionado: la IA no encontró correspondencia suficiente con los criterios de la convocatoria.',
       ],
       closing: [
         'El resultado de la IA es una preselección y puede contener errores. No es una garantía ni un juicio definitivo sobre tus capacidades.',
-        'La decisión final la toma el equipo de Recursos Humanos (RR. HH.), no la IA.',
+        'La decisión final la toma la empresa que publicó la convocatoria, no la IA. La empresa puede revisar y modificar el resultado de la preselección, y el sistema registra cuándo lo hace.',
         'Tienes derecho a no ser sometido únicamente a decisiones automatizadas. Si quieres que una persona revise tu caso, puedes pedirlo con una solicitud de derechos ARCO.',
       ],
     },
@@ -128,7 +143,7 @@ export function policySections(retentionMonths: string): PolicySection[] {
       ],
       items: [
         'Notion: registro de convocatorias y postulaciones.',
-        'Google (Drive): almacenamiento del CV.',
+        'Google (Drive): almacenamiento del CV, en una carpeta restringida que solo se comparte con la empresa de la convocatoria.',
         'OpenAI: análisis de la preselección con IA.',
         'n8n Cloud: orquesta el flujo entre estos servicios.',
       ],
@@ -142,7 +157,8 @@ export function policySections(retentionMonths: string): PolicySection[] {
       lead: 'Acceso limitado y datos sensibles ocultos para la IA.',
       paragraphs: ['Para proteger tus datos aplicamos estas medidas:'],
       items: [
-        'El acceso a tus datos y a tu CV está restringido al equipo de RR. HH.',
+        'El acceso a tus datos y a tu CV está restringido a la empresa de la convocatoria y al equipo que opera la plataforma.',
+        'Cada empresa entra con su propia cuenta y solo ve sus convocatorias y las postulaciones a ellas.',
         'Antes de enviar el texto de tu CV a la IA, reemplazamos tu DNI, tu correo y tu teléfono por marcadores.',
         'Las cuentas de los servicios que usamos están protegidas con credenciales de acceso restringido.',
       ],
@@ -156,6 +172,7 @@ export function policySections(retentionMonths: string): PolicySection[] {
       lead: 'Guardamos tus datos por un tiempo limitado y luego los eliminamos.',
       paragraphs: [
         `Conservamos tus datos durante ${retention}. Pasado ese plazo, eliminamos tu CV y tus datos personales.`,
+        'La empresa debe eliminar cualquier copia de tus datos que haya obtenido cuando venza ese plazo.',
         'Los proveedores externos pueden conservar copias técnicas o de respaldo durante un tiempo según sus propias condiciones.',
       ],
     },
@@ -165,7 +182,7 @@ export function policySections(retentionMonths: string): PolicySection[] {
       lead: 'Puedes ver, corregir, eliminar u oponerte al uso de tus datos.',
       paragraphs: [
         'Puedes ejercer tus derechos de acceso, rectificación, cancelación y oposición (ARCO) en cualquier momento. También puedes retirar tu consentimiento y pedir que una persona revise el resultado de la IA.',
-        'Presenta tu solicitud con el formulario o escribiendo al correo de contacto. Para evitar entregar o modificar datos a otra persona, podemos pedirte datos razonables para verificar tu identidad. Más detalles en la sección «Derechos ARCO».',
+        'Presenta tu solicitud con el formulario o escribiendo al correo de contacto. Para evitar entregar o modificar datos a otra persona, podemos pedirte datos razonables para verificar tu identidad. Como la empresa de la convocatoria también recibe tus datos, podemos trasladarle tu solicitud para que la atienda en lo que le corresponda. Más detalles en la sección «Derechos ARCO».',
         'Si no estás conforme con la respuesta, puedes presentar un reclamo ante la Autoridad Nacional de Protección de Datos Personales.',
       ],
       items: [
@@ -228,7 +245,8 @@ export function noticeItems(retentionMonths: string): string[] {
   return [
     'Datos que se piden: DNI, nombres, correo, teléfono y tu CV.',
     'Finalidad: evaluar tu postulación a la convocatoria elegida.',
-    'Una IA hace solo la preselección; la decisión final la toma una persona de RR. HH.',
+    'Tu postulación (datos de contacto, CV y resultado) se entrega a la empresa que publicó la convocatoria, y solo a ella.',
+    'Una IA hace solo la preselección; la decisión final la toma la empresa.',
     'Tus datos se envían a proveedores con servidores en el extranjero (Notion, Google, OpenAI y n8n Cloud).',
     `Se conservan durante ${monthsLabel(retentionMonths)} y luego se eliminan.`,
     'Puedes ejercer tus derechos ARCO y pedir revisión humana cuando quieras.',
@@ -238,8 +256,8 @@ export function noticeItems(retentionMonths: string): string[] {
 export function noticeCards(retentionMonths: string): { icon: string; title: string; text: string }[] {
   return [
     { icon: 'list', title: 'Datos que se piden', text: 'DNI, nombres, correo, teléfono y tu CV.' },
-    { icon: 'target', title: 'Finalidad', text: 'Evaluar tu postulación a la convocatoria que elijas.' },
-    { icon: 'ai', title: 'IA con decisión humana', text: 'La IA solo preselecciona; la decisión final la toma una persona de RR. HH.' },
+    { icon: 'target', title: 'Finalidad y destinatario', text: 'Evaluar tu postulación. Se entrega solo a la empresa que publicó la convocatoria.' },
+    { icon: 'ai', title: 'IA con decisión humana', text: 'La IA solo preselecciona; la decisión final la toma la empresa.' },
     { icon: 'globe', title: 'Proveedores en el extranjero', text: 'Notion, Google, OpenAI y n8n Cloud tienen servidores fuera del Perú.' },
     { icon: 'clock', title: 'Conservación', text: `${monthsLabel(retentionMonths)}; luego se eliminan tu CV y tus datos.` },
     { icon: 'shield', title: 'Tus derechos', text: 'Puedes acceder, rectificar, cancelar u oponerte (ARCO) cuando quieras.' },
@@ -268,7 +286,7 @@ export const ARCO_RIGHTS: { title: string; text: string; example: string }[] = [
   { title: 'Cancelación', text: 'Pedir que eliminemos tus datos cuando ya no sean necesarios o retires tu consentimiento.', example: '«Ya no quiero participar; eliminen mi CV y mis datos.»' },
   { title: 'Oposición', text: 'Pedir que dejemos de usar tus datos para una finalidad determinada.', example: '«No quiero que mi postulación sea evaluada solo por la IA.»' },
   { title: 'Retiro del consentimiento', text: 'Dejar sin efecto la autorización que diste al postular. Dejaremos de evaluar tu postulación.', example: '«Retiro mi consentimiento para el tratamiento de mis datos.»' },
-  { title: 'Revisión humana', text: 'Pedir que una persona de RR. HH. revise el resultado de la IA.', example: '«Quiero que una persona revise el resultado de mi postulación.»' },
+  { title: 'Revisión humana', text: 'Pedir que una persona revise el resultado de la IA.', example: '«Quiero que una persona revise el resultado de mi postulación.»' },
 ];
 
 export const ARCO_DEADLINE = 'Plazo de atención: según la normativa vigente.';
@@ -277,15 +295,15 @@ export const ARCO_DEADLINE = 'Plazo de atención: según la normativa vigente.';
 export function essentials(retentionMonths: string): { icon: string; title: string; text: string }[] {
   return [
     { icon: 'list', title: 'Qué pedimos', text: 'DNI, nombres, correo, teléfono y tu CV.' },
-    { icon: 'target', title: 'Para qué', text: 'Solo para evaluar tu postulación. Nunca para entrenar modelos.' },
-    { icon: 'ai', title: 'IA y personas', text: 'La IA preselecciona; la decisión final es del equipo de RR. HH.' },
+    { icon: 'target', title: 'Para qué y para quién', text: 'Para evaluar tu postulación y entregarla a la empresa que la publicó. Nunca para entrenar modelos.' },
+    { icon: 'ai', title: 'IA y personas', text: 'La IA preselecciona; la decisión final es de la empresa.' },
     { icon: 'globe', title: 'Fuera del Perú', text: 'Notion, Google, OpenAI y n8n Cloud tienen servidores en el extranjero.' },
     { icon: 'clock', title: 'Cuánto tiempo', text: `Se conservan ${monthsLabel(retentionMonths)} y luego se eliminan.` },
     { icon: 'hand', title: 'Tú decides', text: 'Puedes ejercer tus derechos ARCO y pedir revisión humana cuando quieras.' },
   ];
 }
 
-export const VERSION_NOTE = 'Redacción ampliada: finalidades, IA, proveedores, seguridad, conservación y derechos.';
+export const VERSION_NOTE = 'v2.0: la empresa que publica la convocatoria recibe tu postulación; se agregan destinatarios y un consentimiento específico para compartirla.';
 
 export const ARCO_STEPS = [
   { title: 'Elige tu derecho', text: 'Decide qué quieres hacer: acceder, rectificar, cancelar, oponerte, retirar tu consentimiento o pedir una revisión humana.' },

@@ -16,8 +16,9 @@ export function Header() {
         <nav aria-label="Principal" className="flex gap-1">
           <a href="#convocatorias" className={NAV_LINK}>Convocatorias</a>
           <a href="#como-funciona" className={NAV_LINK}>Cómo funciona</a>
-          <a href="#publicar" className={`${NAV_LINK} hidden sm:inline-flex`}>Publicar</a>
-          <a href="#antes-de-postular" className={`${NAV_LINK} hidden sm:inline-flex`}>Privacidad</a>
+          <a href="#publicar" className={`${NAV_LINK} max-sm:hidden`}>Publicar</a>
+          <a href="#empresa" className={`${NAV_LINK} max-sm:hidden`}>Empresas</a>
+          <a href="#antes-de-postular" className={`${NAV_LINK} max-sm:hidden`}>Privacidad</a>
         </nav>
         <ThemeToggle />
       </div>

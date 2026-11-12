@@ -45,7 +45,8 @@ export function ApplyForm({ items, status, onRetry }: Props) {
 
   // La convocatoria preseleccionada solo vale si sigue disponible.
   const convocatoria = activas.some((c) => c.puesto === values.convocatoria) ? values.convocatoria : '';
-  const current: ApplyValues = { ...values, convocatoria };
+  const coinciden = activas.filter((c) => c.puesto === convocatoria);
+  const current: ApplyValues = { ...values, convocatoria, idConvocatoria: coinciden.length === 1 ? coinciden[0].idConvocatoria : '' };
   const errors: ApplyErrors = validateApply(current);
   const shown = (f: ApplyField) => (touched[f] ? errors[f] : undefined);
 
@@ -298,8 +299,8 @@ export function ApplyForm({ items, status, onRetry }: Props) {
                     className="mt-0.5 size-5 flex-none cursor-pointer accent-primary-2"
                   />
                   <span>
-                    Acepto el tratamiento de mis datos personales para la preselección de personal y su envío a proveedores en el extranjero (OpenAI, Notion y
-                    Google), según la{' '}
+                    Acepto el tratamiento de mis datos personales para la preselección de personal y su envío a proveedores en el extranjero (OpenAI, Notion,
+                    Google y n8n), según la{' '}
                     <a className="font-semibold text-primary-2 underline" href="#privacidad" target="_blank" rel="noopener noreferrer">
                       Política de privacidad<span className="sr-only"> (se abre en una pestaña nueva)</span>
                     </a>{' '}
@@ -307,6 +308,30 @@ export function ApplyForm({ items, status, onRetry }: Props) {
                   </span>
                 </label>
                 {error('consent')}
+              </div>
+
+              <div className="sm:col-span-2">
+                <label
+                  className={`flex cursor-pointer items-start gap-3 rounded-input border p-3.5 text-sm leading-relaxed text-ink transition-colors ${
+                    values.consentEmpresa ? 'border-focus bg-notice' : 'border-input-line bg-card hover:border-focus'
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    {...field('consentEmpresa')}
+                    checked={values.consentEmpresa}
+                    onChange={(e) => {
+                      set('consentEmpresa', e.target.checked);
+                      blur('consentEmpresa');
+                    }}
+                    className="mt-0.5 size-5 flex-none cursor-pointer accent-primary-2"
+                  />
+                  <span>
+                    Autorizo que mi postulación (datos de contacto, CV y resultado de la preselección) se entregue a la empresa que publicó esta convocatoria, para
+                    su proceso de selección. Solo ella la verá.
+                  </span>
+                </label>
+                {error('consentEmpresa')}
               </div>
             </div>
 

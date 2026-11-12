@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ApplyForm } from './components/ApplyForm';
 import { ArcoSection } from './components/ArcoSection';
+import { EmpresaPanel } from './components/EmpresaPanel';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
@@ -235,6 +236,11 @@ export default function App() {
       {route === 'publicar' && (
         <main>
           <PublishFlow />
+        </main>
+      )}
+      {route === 'empresa' && (
+        <main>
+          <EmpresaPanel />
         </main>
       )}
       {route === 'terminos' && (

@@ -20,8 +20,22 @@ import { TermsModal } from './TermsModal';
 import { TERMS_VERSION } from '../content/terminosPago';
 import { MpCheckoutMock } from './MpCheckoutMock';
 import { PaymentResult } from './PaymentResult';
+import { PagoRetorno } from './PagoRetorno';
+import { readPagoRetorno } from '../hooks/useHashRoute';
+import { PAGO_MODO, PAGO_URL } from '../lib/env';
+import { crearCobro, guardarPendiente } from '../lib/pagoApi';
+import { obtenerSesion, perfilFacturacion } from '../lib/panelApi';
+import type { SesionEmpresa } from '../types/panel';
 
-type Step = 'datos' | 'resumen' | 'checkout' | 'resultado';
+type Step = 'datos' | 'resumen' | 'checkout' | 'resultado' | 'retorno';
+
+/** Con URL de pago configurada se cobra de verdad con Mercado Pago a través de n8n; sin ella, todo se simula en el sitio. */
+const REAL = PAGO_URL !== '';
+
+/** La empresa con sesión ya registró su RUC, razón social y correo de facturación: no se le piden de nuevo. */
+function valoresIniciales(sesion: SesionEmpresa | null): PublicarValues {
+  return sesion ? { ...EMPTY_PUBLICAR, ...perfilFacturacion(sesion), autorizaOutsourcing: true } : EMPTY_PUBLICAR;
+}
 const STEPS: { id: Step; label: string }[] = [
   { id: 'datos', label: 'Datos' },
   { id: 'resumen', label: 'Resumen' },
@@ -33,8 +47,12 @@ const LABEL = 'mb-1 block text-sm font-medium text-title';
 const ERROR = 'mt-1 text-sm text-danger';
 
 export function PublishFlow() {
-  const [step, setStep] = useState<Step>('datos');
-  const [values, setValues] = useState<PublicarValues>(EMPTY_PUBLICAR);
+  const [sesion] = useState(() => obtenerSesion());
+  const [retorno] = useState(() => (REAL ? readPagoRetorno() : null));
+  const [step, setStep] = useState<Step>(retorno ? 'retorno' : 'datos');
+  const [values, setValues] = useState<PublicarValues>(() => valoresIniciales(sesion));
+  const [pagando, setPagando] = useState(false);
+  const [errorPago, setErrorPago] = useState('');
   const [touched, setTouched] = useState<Partial<Record<PublicarField, boolean>>>({});
   const [cobro, setCobro] = useState<Cobro | null>(null);
   const [escenario, setEscenario] = useState<Escenario>('approved');
@@ -78,13 +96,23 @@ export function PublishFlow() {
   };
 
   // Flujo A: crear el cobro (preferencia de Checkout Pro) y llevar a la empresa a Mercado Pago.
-  const irAPagar = () => {
+  const irAPagar = async () => {
     if (!acepta) {
       setAceptaError(true);
       document.getElementById('pub-acepta')?.focus();
       return;
     }
     setAceptadoEn(new Date());
+    if (REAL && sesion) {
+      setErrorPago('');
+      setPagando(true);
+      const r = await crearCobro({ correo: sesion.correo, puesto: values.puesto.trim(), descripcion: values.descripcion.trim(), requisitosObligatorios: values.requisitos.trim() }, PAGO_URL);
+      setPagando(false);
+      if (!r.ok) return setErrorPago(r.message);
+      guardarPendiente({ id: r.idConvocatoria, puesto: values.puesto.trim(), correo: values.correoFacturacion });
+      window.location.assign(r.initPoint);
+      return;
+    }
     setCobro(crearCobroSimulado());
     setMostrarEscenario(escenario);
     go('checkout');
@@ -97,7 +125,9 @@ export function PublishFlow() {
   };
 
   const reset = () => {
-    setValues(EMPTY_PUBLICAR);
+    if (window.location.hash.includes('?')) window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#publicar`);
+    setErrorPago('');
+    setValues(valoresIniciales(sesion));
     setTouched({});
     setCobro(null);
     setAcepta(false);
@@ -106,7 +136,9 @@ export function PublishFlow() {
   };
 
   const importe = calcularImporte();
-  const idx = STEPS.findIndex((s) => s.id === step);
+  const bloqueado = REAL && !sesion && step !== 'retorno';
+  const vista: Step | 'gate' = bloqueado ? 'gate' : step;
+  const idx = STEPS.findIndex((s) => s.id === (step === 'retorno' ? 'resultado' : step));
 
   return (
     <section id="publicar" aria-labelledby="pub-title" className="pt-10 pb-20">
@@ -126,6 +158,13 @@ export function PublishFlow() {
 
         <PriceCompare />
 
+        {REAL ? (
+          PAGO_MODO === 'produccion' ? null : (
+            <div role="note" className="aviso mt-5">
+              <strong>Modo de pruebas.</strong> El pago se hace en el entorno de pruebas de Mercado Pago y no se cobra dinero real. Usa la tarjeta de prueba que muestra el panel de Mercado Pago (titular «APRO» para un pago aprobado).
+            </div>
+          )
+        ) : (
         <div role="note" className="aviso mt-5">
           <strong>Simulación de diseño.</strong> No se conecta a Mercado Pago ni a n8n y no se cobra nada. Elige qué resultado quieres ver:
           <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label="Resultado a simular">
@@ -145,6 +184,7 @@ export function PublishFlow() {
             ))}
           </div>
         </div>
+        )}
 
         <ol className="mt-6 flex items-center gap-2 text-sm" aria-label="Pasos">
           {STEPS.map((s, i) => (
@@ -163,7 +203,21 @@ export function PublishFlow() {
         </ol>
 
         <div className="mt-6">
-          {step === 'datos' && (
+          {vista === 'gate' && (
+            <div className="rounded-card border border-line bg-card p-6 shadow-card sm:p-8">
+              <h2 className="text-lg">Inicia sesión para publicar</h2>
+              <p className="mt-2 text-muted">
+                Para publicar una convocatoria entra con tu empresa. Así no repites tu RUC ni tus datos de facturación, y ves tus convocatorias y postulantes en tu panel.
+              </p>
+              <a href="#empresa" className="btn btn-primary mt-5">
+                Entrar a mi panel
+              </a>
+            </div>
+          )}
+
+          {vista === 'retorno' && retorno && <PagoRetorno resultado={retorno.resultado} idConvocatoria={retorno.id} onRestart={reset} />}
+
+          {vista === 'datos' && (
             <form ref={formRef} noValidate onSubmit={onDatos} className="rounded-card border border-line bg-card p-5 shadow-card sm:p-7">
               <h2 className="text-lg">Datos de la convocatoria</h2>
               <div className="mt-4 grid gap-x-5 gap-y-4 sm:grid-cols-2">
@@ -184,6 +238,18 @@ export function PublishFlow() {
                 </div>
               </div>
 
+              {sesion ? (
+                <div className="mt-8">
+                  <h2 className="text-lg">Datos de facturación</h2>
+                  <p className="aviso mt-3">
+                    Facturaremos a <strong>{values.razonSocial}</strong> · RUC {values.ruc}. El comprobante irá a {values.correoFacturacion}. Estos datos los registraste una sola vez; no hace falta escribirlos de nuevo.{' '}
+                    <a className="font-semibold text-primary-2 underline" href="#empresa">
+                      Ir a mi panel
+                    </a>
+                  </p>
+                </div>
+              ) : (
+              <>
               <h2 className="mt-8 text-lg">Datos de facturación</h2>
               <div className="mt-4 grid gap-x-5 gap-y-4 sm:grid-cols-2">
                 <div>
@@ -222,13 +288,15 @@ export function PublishFlow() {
                   {error('autorizaOutsourcing')}
                 </div>
               </div>
+              </>
+              )}
               <div className="mt-6 flex justify-end">
                 <button type="submit" className="btn btn-primary sm:min-w-52">Continuar al resumen</button>
               </div>
             </form>
           )}
 
-          {step === 'resumen' && (
+          {vista === 'resumen' && (
             <div className="rounded-card border border-line bg-card p-5 shadow-card sm:p-7">
               <h2 className="text-lg">Resumen del cobro</h2>
               <dl className="mt-4 grid gap-2 text-sm">
@@ -241,7 +309,7 @@ export function PublishFlow() {
               </dl>
               <ul className="mt-5 grid gap-1.5 text-sm text-muted">
                 <li>• Pagas en Mercado Pago con tarjeta, Yape o PagoEfectivo. Alfa Lobo no ve ni guarda tus datos de pago.</li>
-                <li>• El enlace de pago vale {VIGENCIA_HORAS} horas y también se envía a {values.correoFacturacion}.</li>
+                <li>• El enlace de pago vale {VIGENCIA_HORAS} horas{REAL ? '.' : ` y también se envía a ${values.correoFacturacion}.`}</li>
                 <li>• La convocatoria se publica solo cuando el pago queda aprobado.</li>
               </ul>
               <div className="mt-5 rounded-input border border-line bg-notice p-4 text-sm text-ink">
@@ -286,10 +354,15 @@ export function PublishFlow() {
               </div>
               <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
                 <button type="button" className="btn btn-ghost" onClick={() => go('datos')}>Editar datos</button>
-                <button type="button" className="btn btn-primary sm:min-w-64" onClick={irAPagar}>
-                  Pagar {soles(importe.total)} con Mercado Pago
+                <button type="button" className="btn btn-primary sm:min-w-64" onClick={() => void irAPagar()} disabled={pagando}>
+                  {pagando ? 'Generando tu cobro…' : `Pagar ${soles(importe.total)} con Mercado Pago`}
                 </button>
               </div>
+              {errorPago && (
+                <p role="alert" className={`${ERROR} text-right`}>
+                  {errorPago}
+                </p>
+              )}
               <p className="mt-3 text-center text-xs text-muted sm:text-right">
                 Al pulsar «Pagar» aceptas los{' '}
                 <a className="underline" href="#terminos" target="_blank" rel="noopener noreferrer">
@@ -300,11 +373,11 @@ export function PublishFlow() {
             </div>
           )}
 
-          {step === 'checkout' && cobro && (
+          {vista === 'checkout' && cobro && (
             <MpCheckoutMock cobro={cobro} puesto={values.puesto} escenario={escenario} onPay={onPaid} onCancel={() => (escenario === 'expired' ? go('resultado') : go('resumen'))} />
           )}
 
-          {step === 'resultado' && cobro && (
+          {vista === 'resultado' && cobro && (
             <PaymentResult
               escenario={mostrarEscenario}
               cobro={cobro}

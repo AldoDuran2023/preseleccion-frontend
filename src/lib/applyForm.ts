@@ -1,22 +1,26 @@
-export const MAX_CV_MB = 5;
+export const MAX_CV_MB = 2;
 const MAX_CV_BYTES = MAX_CV_MB * 1024 * 1024;
 
 export interface ApplyValues {
   convocatoria: string;
+  /** ID de la convocatoria (CONV-…). Solo se envía si el puesto es único; si no, el flujo rechaza la ambigüedad. */
+  idConvocatoria?: string;
   dni: string;
   nombre: string;
   correo: string;
   telefono: string;
   cv: File | null;
   consent: boolean;
+  /** Consentimiento aparte para entregar la postulación a la empresa de la convocatoria. */
+  consentEmpresa: boolean;
   /** Campo trampa: las personas no lo ven, los bots sí lo rellenan. */
   website: string;
 }
 
-export type ApplyField = 'convocatoria' | 'dni' | 'nombre' | 'correo' | 'telefono' | 'cv' | 'consent';
+export type ApplyField = 'convocatoria' | 'dni' | 'nombre' | 'correo' | 'telefono' | 'cv' | 'consent' | 'consentEmpresa';
 export type ApplyErrors = Partial<Record<ApplyField, string>>;
 
-export const EMPTY_VALUES: ApplyValues = { convocatoria: '', dni: '', nombre: '', correo: '', telefono: '', cv: null, consent: false, website: '' };
+export const EMPTY_VALUES: ApplyValues = { convocatoria: '', dni: '', nombre: '', correo: '', telefono: '', cv: null, consent: false, consentEmpresa: false, website: '' };
 
 const isPdf = (f: File) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
 
@@ -39,10 +43,12 @@ export function validateField(field: ApplyField, v: ApplyValues): string {
       return '';
     case 'consent':
       return v.consent ? '' : 'Para postular debes aceptar el tratamiento de tus datos.';
+    case 'consentEmpresa':
+      return v.consentEmpresa ? '' : 'Para postular debes autorizar que tu postulación se entregue a la empresa de la convocatoria.';
   }
 }
 
-export const FIELD_ORDER: ApplyField[] = ['convocatoria', 'dni', 'nombre', 'correo', 'telefono', 'cv', 'consent'];
+export const FIELD_ORDER: ApplyField[] = ['convocatoria', 'dni', 'nombre', 'correo', 'telefono', 'cv', 'consent', 'consentEmpresa'];
 
 export function validateApply(v: ApplyValues): ApplyErrors {
   const errors: ApplyErrors = {};
@@ -57,12 +63,14 @@ export function validateApply(v: ApplyValues): ApplyErrors {
 export function buildFormData(v: ApplyValues, policyVersion: string): FormData {
   const fd = new FormData();
   fd.append('Convocatoria', v.convocatoria);
+  if (v.idConvocatoria) fd.append('ID Convocatoria', v.idConvocatoria);
   fd.append('Número de DNI', v.dni.trim());
   fd.append('Nombre completo', v.nombre.trim());
   fd.append('Correo', v.correo.trim());
   fd.append('Teléfono', v.telefono.trim());
   if (v.cv) fd.append('CV', v.cv, v.cv.name);
   fd.append('Consentimiento', String(v.consent));
+  fd.append('Consentimiento compartir con la empresa', String(v.consentEmpresa));
   fd.append('Versión de la política', policyVersion);
   fd.append('website', v.website);
   return fd;

@@ -6,7 +6,7 @@ import type { PolicySection } from './privacidad';
  * los plazos y montos marcados como «de ejemplo» deben confirmarse con el equipo y con asesoría legal antes de operar.
  */
 
-export const TERMS_VERSION = 'v1.0';
+export const TERMS_VERSION = 'v2.0';
 export const TERMS_UPDATED = '2026-11-11';
 export const TERMS_INTRO =
   'Estos términos regulan la compra del servicio de publicación de convocatorias en Alfa Lobo. Al marcar la casilla de aceptación en el resumen del cobro y pagar, la empresa declara haberlos leído y aceptado.';
@@ -35,9 +35,44 @@ export function termsSections(vigenciaHoras: number, total: string): PolicySecti
         'Visibilidad de la convocatoria en la lista pública del sitio.',
         'Recepción de postulaciones con CV y datos de contacto.',
         'Preselección automatizada de postulantes (preseleccionado, revisión manual, no preseleccionado) como apoyo a la decisión.',
+        'Un panel con tu cuenta, donde ves las postulaciones a tus convocatorias con su resultado y su CV, y donde puedes revisar y modificar el resultado de cada postulante.',
       ],
       closing: [
-        'La preselección es una ayuda: la decisión de contratar es siempre de la empresa. Alfa Lobo no garantiza un número de postulantes ni que la empresa logre cubrir el puesto.',
+        'La preselección es una ayuda: la decisión de contratar es siempre de la empresa. Alfa Lobo no garantiza un número de postulantes ni que la empresa logre cubrir el puesto. Cada convocatoria puede tener un tope de postulaciones, que se informa antes de pagar.',
+      ],
+    },
+    {
+      id: 'cuenta',
+      title: 'Cuenta de empresa y acceso',
+      lead: 'Tus datos se registran una vez y entras con un código por correo.',
+      paragraphs: [
+        'Para usar el servicio la empresa crea una cuenta con su RUC, razón social, representante, correo de acceso y correo de facturación. Esos datos se registran una sola vez y se reutilizan en cada convocatoria, sin volver a pedirlos.',
+        'El acceso se hace con un código de un solo uso que se envía al correo de acceso; no hay contraseña. La empresa es responsable de quién puede leer ese correo y de lo que se haga con su cuenta.',
+      ],
+      items: [
+        'Cada empresa solo ve sus propias convocatorias y las postulaciones a ellas.',
+        'Si la empresa cambia sus datos de facturación, los comprobantes ya emitidos conservan los datos con los que se pagó.',
+        'Alfa Lobo puede suspender una cuenta ante uso indebido o incumplimiento de estos términos.',
+      ],
+    },
+    {
+      id: 'postulantes',
+      title: 'Datos de los postulantes: roles y compromisos',
+      lead: 'La empresa decide sobre la selección; Alfa Lobo procesa por su encargo.',
+      paragraphs: [
+        'Los postulantes entregan sus datos para postular a las convocatorias de la empresa. La empresa decide sobre su proceso de selección y, por eso, es responsable del tratamiento de esos datos para ese fin. Alfa Lobo los procesa por encargo de la empresa para operar la plataforma, preseleccionar y almacenar el CV.',
+        'Al aceptar estos términos, la empresa encarga a Alfa Lobo ese tratamiento y se compromete a:',
+      ],
+      items: [
+        'Usar los datos solo para el proceso de selección de la convocatoria a la que el postulante se presentó.',
+        'No cederlos, venderlos ni usarlos para publicidad u otros procesos.',
+        'No conservar copias de los CV y datos fuera de la plataforma más allá de lo necesario, y eliminarlas cuando venza el plazo de conservación indicado en la política de privacidad.',
+        'Atender, o trasladar a Alfa Lobo, las solicitudes de derechos ARCO de postulantes que reciba.',
+        'Guardar confidencialidad y avisar sin demora a Alfa Lobo de cualquier incidente de seguridad que afecte estos datos.',
+        'No decidir solo con el resultado de la IA: la preselección es un apoyo y la decisión final es de la empresa.',
+      ],
+      closing: [
+        'Si la empresa incumple estos compromisos, Alfa Lobo puede retirarle el acceso a las postulaciones y retirar sus convocatorias.',
       ],
     },
     {
@@ -107,7 +142,7 @@ export function termsSections(vigenciaHoras: number, total: string): PolicySecti
       items: [
         'Publicar ofertas reales, veraces y lícitas, sin discriminación por motivos prohibidos por la ley.',
         'No cobrar ningún monto a los postulantes por participar en el proceso.',
-        'Tratar los datos de los postulantes solo para el proceso de selección, conforme a la Ley N.° 29733.',
+        'Tratar los datos de los postulantes conforme a la Ley N.° 29733 y a la sección «Datos de los postulantes: roles y compromisos».',
       ],
       closing: ['Alfa Lobo puede retirar una convocatoria que incumpla estas obligaciones, comunicándolo a la empresa.'],
     },
@@ -124,7 +159,7 @@ export function termsSections(vigenciaHoras: number, total: string): PolicySecti
       title: 'Datos personales',
       lead: 'Cómo se tratan los datos del pago y la facturación.',
       paragraphs: [
-        'El tratamiento de datos de la empresa y de su persona de contacto en el módulo de pago se explica en la política de privacidad, en las secciones sobre pagos.',
+        'El tratamiento de datos de la empresa y de su persona de contacto en el módulo de pago se explica en la política de privacidad, en las secciones sobre pagos. El tratamiento de los datos de los postulantes se explica en esa misma política y en la sección de estos términos sobre roles y compromisos.',
       ],
     },
     {

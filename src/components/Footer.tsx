@@ -13,6 +13,9 @@ export function Footer() {
           <a className={LINK} href="#publicar">
             Publicar convocatoria (empresas)
           </a>
+          <a className={LINK} href="#empresa">
+            Acceso para empresas
+          </a>
           <a className={LINK} href="#terminos">
             Términos de la compra
           </a>

@@ -10,6 +10,7 @@ const valid = (): ApplyValues => ({
   telefono: '987654321',
   cv: pdf(),
   consent: true,
+  consentEmpresa: true,
   website: '',
 });
 
@@ -21,8 +22,8 @@ describe('validateApply', () => {
   });
 
   it('señala cada campo inválido', () => {
-    const errors = validateApply({ ...valid(), convocatoria: '', dni: '123', nombre: 'A', correo: 'x', telefono: 'abc', cv: null, consent: false });
-    expect(Object.keys(errors).sort()).toEqual(['consent', 'convocatoria', 'correo', 'cv', 'dni', 'nombre', 'telefono']);
+    const errors = validateApply({ ...valid(), convocatoria: '', dni: '123', nombre: 'A', correo: 'x', telefono: 'abc', cv: null, consent: false, consentEmpresa: false });
+    expect(Object.keys(errors).sort()).toEqual(['consent', 'consentEmpresa', 'convocatoria', 'correo', 'cv', 'dni', 'nombre', 'telefono']);
   });
 
   it('rechaza un CV que no es PDF o es muy pesado', () => {
@@ -42,6 +43,9 @@ describe('buildFormData', () => {
     expect(fd.get('Teléfono')).toBe('987654321');
     expect((fd.get('CV') as File).name).toBe('cv.pdf');
     expect(fd.get('Consentimiento')).toBe('true');
+    expect(fd.get('Consentimiento compartir con la empresa')).toBe('true');
+    expect(fd.get('ID Convocatoria')).toBeNull();
+    expect(buildFormData({ ...valid(), idConvocatoria: 'CONV-007' }, 'v2.0').get('ID Convocatoria')).toBe('CONV-007');
     expect(fd.get('Versión de la política')).toBe('v1.0');
   });
 });

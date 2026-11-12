@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-export type Route = 'home' | 'privacidad' | 'derechos' | 'postular' | 'publicar' | 'terminos';
+export type Route = 'home' | 'privacidad' | 'derechos' | 'postular' | 'publicar' | 'terminos' | 'empresa';
 
 function subscribe(onChange: () => void) {
   window.addEventListener('hashchange', onChange);
@@ -13,7 +13,8 @@ function read(): Route {
   if (hash === 'privacidad' || hash.startsWith('privacidad-')) return 'privacidad';
   if (hash === 'derechos' || hash.startsWith('derechos-')) return 'derechos';
   if (hash === 'postular' || hash.startsWith('postular?')) return 'postular';
-  if (hash === 'publicar') return 'publicar';
+  if (hash === 'publicar' || hash.startsWith('publicar?')) return 'publicar';
+  if (hash === 'empresa' || hash.startsWith('empresa?')) return 'empresa';
   if (hash === 'terminos' || hash.startsWith('terminos-')) return 'terminos';
   return 'home';
 }
@@ -25,6 +26,19 @@ export function useHashRoute(): Route {
 /** Enlace al formulario de postulación, con la convocatoria preseleccionada (`#postular?c=<puesto>`). */
 export function applyHash(puesto?: string): string {
   return puesto ? `#postular?c=${encodeURIComponent(puesto)}` : '#postular';
+}
+
+export type ResultadoRetorno = 'success' | 'pending' | 'failure';
+
+/** Al volver de Mercado Pago: `#publicar?resultado=success|pending|failure&c=CONV-…`. Es solo una pista: el estado real se consulta a n8n. */
+export function readPagoRetorno(): { resultado: ResultadoRetorno; id: string } | null {
+  const hash = window.location.hash.replace(/^#\/?/, '');
+  if (!hash.startsWith('publicar?')) return null;
+  const q = new URLSearchParams(hash.split('?')[1] ?? '');
+  const resultado = q.get('resultado');
+  const id = q.get('c') ?? '';
+  if ((resultado === 'success' || resultado === 'pending' || resultado === 'failure') && /^CONV-[A-Z0-9-]{3,}$/.test(id)) return { resultado, id };
+  return null;
 }
 
 export function readApplyPuesto(): string {

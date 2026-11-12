@@ -53,7 +53,7 @@ describe('ApplyForm', () => {
     fireEvent.change(screen.getByLabelText('Nombre completo'), { target: { value: 'Ana Pérez' } });
     fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'ana@correo.com' } });
     fireEvent.change(screen.getByLabelText(/Tu CV/), { target: { files: [new File(['%PDF'], 'cv.pdf', { type: 'application/pdf' })] } });
-    fireEvent.click(screen.getByRole('checkbox'));
+    screen.getAllByRole('checkbox').forEach((box) => fireEvent.click(box));
     fireEvent.click(screen.getByRole('button', { name: 'Enviar postulación' }));
 
     expect(await screen.findByText('Estamos procesando tu postulación')).toBeTruthy();
@@ -62,5 +62,6 @@ describe('ApplyForm', () => {
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe('https://n8n.example/webhook/postular');
     expect((init.body as FormData).get('Convocatoria')).toBe('Diseñador');
+    expect((init.body as FormData).get('ID Convocatoria')).toBe('Diseñador');
   });
 });

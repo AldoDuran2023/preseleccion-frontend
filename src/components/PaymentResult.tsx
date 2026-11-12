@@ -10,7 +10,14 @@ interface Props {
   onRestart: () => void;
   /** Versión de los términos aceptados y cuándo, para dejar constancia. */
   aceptado?: { version: string; fecha: Date };
+  /** Pago real con Mercado Pago (no simulado): no se prometen correos ni comprobantes que todavía no se envían. */
+  real?: boolean;
 }
+
+const TEXTO_REAL: Partial<Record<Escenario, string>> = {
+  approved: 'Ya se publica en el sitio. El comprobante electrónico se emitirá cuando se active el módulo de facturación.',
+  pending: 'Tu convocatoria seguirá en «Pendiente» y no se publicará hasta que Mercado Pago confirme el pago. Puedes revisar su estado en tu panel.',
+};
 
 const COPY: Record<Escenario, { titulo: string; texto: (c: string) => string; icono: string; tono: 'ok' | 'wait' | 'bad' }> = {
   approved: {
@@ -52,16 +59,17 @@ const PILL: Record<'ok' | 'wait' | 'bad', string> = {
   bad: 'border border-danger text-danger',
 };
 
-export function PaymentResult({ escenario, cobro, puesto, correo, onRetry, onRestart, aceptado }: Props) {
+export function PaymentResult({ escenario, cobro, puesto, correo, onRetry, onRestart, aceptado, real }: Props) {
   const c = COPY[escenario];
   const ok = escenario === 'approved';
+  const texto = real && TEXTO_REAL[escenario] ? TEXTO_REAL[escenario] : c.texto(correo);
   const steps: { texto: string; hecho: boolean }[] = [
     { texto: 'Convocatoria registrada como «Pendiente» y cobro generado', hecho: true },
-    { texto: 'Enlace de pago enviado por correo a la empresa', hecho: true },
+    ...(real ? [] : [{ texto: 'Enlace de pago enviado por correo a la empresa', hecho: true }]),
     { texto: escenario === 'expired' ? 'Enlace vencido sin pago' : 'Pago procesado por Mercado Pago', hecho: escenario !== 'expired' },
     { texto: 'Notificación validada (firma x-signature) y estado consultado en la API', hecho: escenario !== 'expired' },
     { texto: ok ? 'Convocatoria activa y visible en el sitio' : 'Convocatoria sin publicar', hecho: ok },
-    { texto: 'Comprobante electrónico (SUNAT) emitido por el outsourcing contable', hecho: false },
+    { texto: real ? 'Comprobante electrónico (SUNAT): disponible cuando se active la facturación' : 'Comprobante electrónico (SUNAT) emitido por el outsourcing contable', hecho: false },
   ];
 
   return (
@@ -71,7 +79,7 @@ export function PaymentResult({ escenario, cobro, puesto, correo, onRetry, onRes
           <Icon name={c.icono} size={28} />
         </span>
         <h2 className="text-[1.4rem]">{c.titulo}</h2>
-        <p className="mx-auto mt-2 max-w-lg text-muted">{c.texto(correo)}</p>
+        <p className="mx-auto mt-2 max-w-lg text-muted">{texto}</p>
       </div>
 
       <dl className="mx-auto mt-6 grid max-w-lg gap-2 rounded-input border border-line p-4 text-sm">
@@ -122,8 +130,8 @@ export function PaymentResult({ escenario, cobro, puesto, correo, onRetry, onRes
 
       <div className="mt-7 flex flex-wrap justify-center gap-3">
         {ok || escenario === 'pending' ? (
-          <a className="btn btn-primary" href="#convocatorias">
-            Ver convocatorias
+          <a className="btn btn-primary" href={real ? '#empresa' : '#convocatorias'}>
+            {real ? 'Ver mi panel' : 'Ver convocatorias'}
           </a>
         ) : (
           <button type="button" className="btn btn-primary" onClick={onRetry}>
