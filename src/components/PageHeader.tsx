@@ -23,13 +23,15 @@ export function PageHeader({ icon, title, titleId, children, chips, backHref = '
         {backLabel}
       </a>
       <header className="animate-rise">
-        <span aria-hidden="true" className="mb-4 grid size-14 place-items-center rounded-card bg-badge text-primary-2">
-          <Icon name={icon} size={28} />
-        </span>
-        <h1 id={titleId} className="text-[clamp(1.8rem,4vw,2.5rem)] leading-tight text-balance text-onbg">
-          {title}
-        </h1>
-        {children && <p className="mt-3 max-w-2xl text-[1.02rem] text-onbg-muted">{children}</p>}
+        <div className="flex items-center gap-4">
+          <span aria-hidden="true" className="grid size-12 flex-none place-items-center rounded-card bg-badge text-primary-2 sm:size-14">
+            <Icon name={icon} size={26} />
+          </span>
+          <h1 id={titleId} className="text-[clamp(1.7rem,4vw,2.4rem)] leading-tight text-balance text-onbg">
+            {title}
+          </h1>
+        </div>
+        {children && <p className="mt-4 max-w-2xl text-[1.02rem] text-onbg-muted">{children}</p>}
         {chips && chips.length > 0 && (
           <p className="mono mt-4 flex flex-wrap gap-2 text-xs text-onbg">
             {chips.map((c) => (
