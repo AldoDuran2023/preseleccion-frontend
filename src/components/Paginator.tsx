@@ -1,7 +1,7 @@
 import { pageWindow, type Pagina } from '../lib/paginate';
 
 const BTN =
-  'inline-flex min-h-10 min-w-10 cursor-pointer items-center justify-center rounded-input border px-3 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40';
+  'inline-flex min-h-10 min-w-10 cursor-pointer items-center justify-center rounded-full border px-3.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40';
 
 interface Props {
   pagina: Pagina<unknown>;
@@ -40,7 +40,7 @@ export function Paginator({ pagina, onPage, cosas, tono = 'page' }: Props) {
                   onClick={() => onPage(n)}
                   aria-label={`Página ${n}`}
                   aria-current={n === pagina.page ? 'page' : undefined}
-                  className={`${BTN} ${n === pagina.page ? 'border-primary bg-primary text-white' : 'border-input-line bg-card text-ink hover:border-focus'}`}
+                  className={`${BTN} ${n === pagina.page ? 'border-primary bg-primary text-on-primary' : 'border-input-line bg-card text-ink hover:border-focus'}`}
                 >
                   {n}
                 </button>

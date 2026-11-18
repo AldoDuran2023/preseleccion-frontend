@@ -1,3 +1,5 @@
+import { Icon } from './Icons';
+
 interface Props {
   query: string;
   onQuery: (value: string) => void;
@@ -11,18 +13,15 @@ interface Props {
 
 export function SearchBar({ query, onQuery, estado, estados, onEstado, onRefresh, loading, disabled }: Props) {
   return (
-    <form role="search" onSubmit={(e) => e.preventDefault()} className="grid grid-cols-1 gap-3 min-[720px]:grid-cols-[1fr_220px_auto]">
-      <div className="relative">
+    <form role="search" onSubmit={(e) => e.preventDefault()} className="flex flex-wrap items-center gap-3">
+      <div className="relative min-w-60 flex-1">
         <label htmlFor="buscar" className="sr-only">Buscar convocatorias</label>
-        <svg className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="7" />
-          <path d="m20 20-3.5-3.5" />
-        </svg>
+        <Icon name="search" size={19} className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-muted" />
         <input
           id="buscar"
           type="search"
-          className="field pl-10.5"
-          placeholder="Buscar por puesto, ID o requisito…"
+          className="field min-h-12 rounded-full pl-12"
+          placeholder="Busca por puesto, empresa o requisito"
           value={query}
           onChange={(e) => onQuery(e.target.value)}
           autoComplete="off"
@@ -30,21 +29,20 @@ export function SearchBar({ query, onQuery, estado, estados, onEstado, onRefresh
         />
       </div>
 
-      <div>
-        <label htmlFor="estado" className="sr-only">Filtrar por estado</label>
-        <select id="estado" className="field" value={estado} onChange={(e) => onEstado(e.target.value)} disabled={disabled || estados.length < 2}>
-          <option value="">Todos los estados</option>
-          {estados.map((e) => (
-            <option key={e} value={e}>{e}</option>
-          ))}
-        </select>
-      </div>
+      {estados.length > 1 && (
+        <div>
+          <label htmlFor="estado" className="sr-only">Filtrar por estado</label>
+          <select id="estado" className="field min-h-12 rounded-full pr-8" value={estado} onChange={(e) => onEstado(e.target.value)} disabled={disabled}>
+            <option value="">Todos los estados</option>
+            {estados.map((e) => (
+              <option key={e} value={e}>{e}</option>
+            ))}
+          </select>
+        </div>
+      )}
 
-      <button type="button" className="btn btn-ghost" onClick={onRefresh} disabled={loading}>
-        <svg className={loading ? 'animate-spin' : undefined} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5" />
-        </svg>
-        {loading ? 'Actualizando…' : 'Actualizar'}
+      <button type="button" className="inline-flex size-12 cursor-pointer items-center justify-center rounded-full border border-input-line bg-card text-ink transition-colors duration-200 hover:border-focus hover:text-primary-2 disabled:opacity-60" onClick={onRefresh} disabled={loading} aria-label={loading ? 'Actualizando avisos' : 'Actualizar avisos'} title="Actualizar">
+        <Icon name="refresh" size={18} className={loading ? 'animate-spin' : undefined} />
       </button>
     </form>
   );

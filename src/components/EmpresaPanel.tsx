@@ -154,7 +154,7 @@ function Contenido({ sesion, onSalir }: { sesion: SesionEmpresa; onSalir: (mensa
               role="tab"
               aria-selected={vista === v}
               onClick={() => setVista(v)}
-              className={`${CHIP} ${vista === v ? 'border-primary bg-primary text-white' : 'border-input-line bg-card text-ink hover:border-focus'}`}
+              className={`${CHIP} ${vista === v ? 'border-primary bg-primary text-on-primary' : 'border-input-line bg-card text-ink hover:border-focus'}`}
             >
               {v === 'convocatorias' ? 'Convocatorias' : 'Pagos'}
             </button>
@@ -441,7 +441,7 @@ function Detalle({ sesion, conv, onCambio, onSalir }: { sesion: SesionEmpresa; c
                   role="radio"
                   aria-checked={filtroActivo === f.id}
                   onClick={() => cambiarFiltro(f.id)}
-                  className={`${CHIP} ${filtroActivo === f.id ? 'border-primary bg-primary text-white' : 'border-input-line bg-card text-ink hover:border-focus'}`}
+                  className={`${CHIP} ${filtroActivo === f.id ? 'border-primary bg-primary text-on-primary' : 'border-input-line bg-card text-ink hover:border-focus'}`}
                 >
                   {f.etiqueta}
                 </button>
@@ -449,7 +449,7 @@ function Detalle({ sesion, conv, onCambio, onSalir }: { sesion: SesionEmpresa; c
             </div>
             <div role="tablist" aria-label="Vista de postulantes" className="inline-flex rounded-full border border-input-line bg-card p-0.5">
               {([['lista', 'Lista'], ['mapa', 'Mapa de calor']] as const).map(([v, t]) => (
-                <button key={v} type="button" role="tab" aria-selected={vista === v} onClick={() => setVista(v)} className={`min-h-8 cursor-pointer rounded-full px-3 text-xs font-semibold ${vista === v ? 'bg-primary text-white' : 'text-ink hover:text-primary-2'}`}>
+                <button key={v} type="button" role="tab" aria-selected={vista === v} onClick={() => setVista(v)} className={`min-h-8 cursor-pointer rounded-full px-3 text-xs font-semibold ${vista === v ? 'bg-primary text-on-primary' : 'text-ink hover:text-primary-2'}`}>
                   {t}
                 </button>
               ))}

@@ -191,7 +191,7 @@ export function PublishFlow() {
             <li key={s.id} aria-current={i === idx ? 'step' : undefined} className={`flex flex-1 items-center gap-2 ${i <= idx ? 'text-onbg' : 'text-onbg-muted'}`}>
               <span
                 className={`grid size-7 flex-none place-items-center rounded-full text-xs font-bold ${
-                  i < idx ? 'bg-ok text-ok-ink' : i === idx ? 'bg-primary text-white' : 'border border-input-line'
+                  i < idx ? 'bg-ok text-ok-ink' : i === idx ? 'bg-primary text-on-primary' : 'border border-input-line'
                 }`}
               >
                 {i < idx ? '✓' : i + 1}
@@ -434,7 +434,7 @@ export function PublishFlow() {
                 aria-checked={escenario === k}
                 onClick={() => setEscenario(k)}
                 className={`min-h-9 cursor-pointer rounded-full border px-3 text-xs font-semibold ${
-                  escenario === k ? 'border-primary bg-primary text-white' : 'border-input-line bg-card text-ink hover:border-focus'
+                  escenario === k ? 'border-primary bg-primary text-on-primary' : 'border-input-line bg-card text-ink hover:border-focus'
                 }`}
               >
                 {ESCENARIOS[k].etiqueta}
