@@ -15,6 +15,7 @@ import {
 } from '../lib/applyForm';
 import type { Convocatoria, LoadStatus } from '../types/convocatoria';
 import { Icon } from './Icons';
+import { PageHeader } from './PageHeader';
 import { StateBox } from './StateBox';
 import { SubmissionProgress } from './SubmissionProgress';
 
@@ -26,7 +27,6 @@ interface Props {
 
 const LABEL = 'mb-1 block text-sm font-medium text-title';
 const ERROR = 'mt-1 text-sm text-danger';
-const BACK = 'mb-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-onbg underline';
 
 const formatSize = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`);
 
@@ -104,21 +104,14 @@ export function ApplyForm({ items, status, onRetry }: Props) {
     blur('cv');
   };
 
-  const back = (
-    <a href="#top" className={BACK}>
-      <span aria-hidden="true">←</span> Volver al inicio
-    </a>
-  );
-
   if (result && result.status !== 'error') {
     const ok = result.status === 'ok';
     return (
-      <section aria-labelledby="apply-result" className="pt-10 pb-20">
+      <section aria-labelledby="apply-result" className="pt-8 pb-24">
         <div className="page-wrap max-w-2xl">
-          {back}
-          <div role="status" className="rounded-card border border-line bg-card p-8 text-center shadow-card">
+          <div role="status" className="animate-rise rounded-card border border-line bg-card p-10 text-center shadow-card">
             <span className={`mx-auto mb-4 grid size-14 place-items-center rounded-full ${ok ? 'bg-ok text-ok-ink' : 'bg-badge text-primary-2'}`}>
-              <Icon name={ok ? 'shield' : 'list'} size={28} />
+              <Icon name={ok ? 'check' : 'list'} size={28} />
             </span>
             <h1 id="apply-result" className="text-[1.5rem]">
               {ok ? 'Postulación registrada' : 'Ya postulaste a esta convocatoria'}
@@ -126,6 +119,7 @@ export function ApplyForm({ items, status, onRetry }: Props) {
             <p className="mx-auto mt-2 max-w-md text-muted">{result.message}</p>
             <a className="btn btn-primary mt-6" href="#convocatorias">
               Volver a las convocatorias
+              <Icon name="arrowRight" size={18} />
             </a>
           </div>
         </div>
@@ -136,16 +130,11 @@ export function ApplyForm({ items, status, onRetry }: Props) {
   const noOffers = status === 'empty' || status === 'error';
 
   return (
-    <section id="postular" aria-labelledby="apply-title" className="pt-10 pb-20">
+    <section id="postular" aria-labelledby="apply-title" className="pt-8 pb-24">
       <div className="page-wrap max-w-3xl">
-        {back}
-        <header>
-          <p className="mb-2 text-sm font-semibold tracking-wide text-accent uppercase">Postulación</p>
-          <h1 id="apply-title" className="text-[clamp(1.8rem,4vw,2.4rem)] text-onbg">
-            Completa tu postulación
-          </h1>
-          <p className="mt-2 text-onbg-muted">Son unos minutos. Todos los campos son obligatorios.</p>
-        </header>
+        <PageHeader icon="send" title="Completa tu postulación" titleId="apply-title">
+          Son unos minutos. Todos los campos son obligatorios.
+        </PageHeader>
 
         {sending && <SubmissionProgress puesto={convocatoria} done={sentOk} />}
 
@@ -161,14 +150,18 @@ export function ApplyForm({ items, status, onRetry }: Props) {
             }
           />
         ) : (
-          <form ref={formRef} noValidate onSubmit={onSubmit} aria-busy={sending} hidden={sending} className="mt-6 rounded-card border border-line bg-card p-5 shadow-card sm:p-7">
+          <form ref={formRef} noValidate onSubmit={onSubmit} aria-busy={sending} hidden={sending} className="mt-8 rounded-card border border-line bg-card p-5 shadow-card sm:p-8">
             {result?.status === 'error' && (
               <p role="alert" className="mb-5 rounded-input border border-danger bg-notice px-4 py-3 text-sm text-ink">
                 <strong className="text-danger">No se envió tu postulación.</strong> {result.message}
               </p>
             )}
 
-            <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
+            <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2">
+              <h2 className="mb-1 flex items-center gap-2.5 text-[1.05rem] text-title sm:col-span-2">
+                <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-badge text-primary-2"><Icon name="briefcase" size={17} /></span>
+                Convocatoria
+              </h2>
               <div className="sm:col-span-2">
                 <label htmlFor="apply-convocatoria" className={LABEL}>
                   Convocatoria
@@ -190,6 +183,10 @@ export function ApplyForm({ items, status, onRetry }: Props) {
                 {error('convocatoria')}
               </div>
 
+              <h2 className="mb-1 mt-4 border-t border-line pt-6 flex items-center gap-2.5 text-[1.05rem] text-title sm:col-span-2">
+                <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-badge text-primary-2"><Icon name="user" size={17} /></span>
+                Tus datos
+              </h2>
               <div>
                 <label htmlFor="apply-dni" className={LABEL}>
                   Número de DNI
@@ -255,6 +252,10 @@ export function ApplyForm({ items, status, onRetry }: Props) {
                 {error('correo')}
               </div>
 
+              <h2 className="mb-1 mt-4 border-t border-line pt-6 flex items-center gap-2.5 text-[1.05rem] text-title sm:col-span-2">
+                <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-badge text-primary-2"><Icon name="file" size={17} /></span>
+                Tu CV
+              </h2>
               <div className="sm:col-span-2">
                 <label htmlFor="apply-cv" className={LABEL}>
                   Tu CV (PDF, máximo {MAX_CV_MB} MB)
@@ -264,7 +265,7 @@ export function ApplyForm({ items, status, onRetry }: Props) {
                   type="file"
                   accept="application/pdf,.pdf"
                   onChange={onFile}
-                  className="field cursor-pointer border-dashed py-2 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-white"
+                  className="field cursor-pointer border-dashed py-2 file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-primary file:px-4 file:py-1.5 file:text-sm file:font-semibold file:text-on-primary"
                 />
                 {values.cv && !errors.cv && (
                   <p className="mt-1 text-sm text-muted">
@@ -282,6 +283,10 @@ export function ApplyForm({ items, status, onRetry }: Props) {
                 </label>
               </div>
 
+              <h2 className="mb-1 mt-4 border-t border-line pt-6 flex items-center gap-2.5 text-[1.05rem] text-title sm:col-span-2">
+                <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-badge text-primary-2"><Icon name="shield" size={17} /></span>
+                Tu consentimiento
+              </h2>
               <div className="sm:col-span-2">
                 <label
                   className={`flex cursor-pointer items-start gap-3 rounded-input border p-3.5 text-sm leading-relaxed text-ink transition-colors ${
@@ -335,10 +340,11 @@ export function ApplyForm({ items, status, onRetry }: Props) {
               </div>
             </div>
 
-            <div className="mt-6 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-8 flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-sm text-muted">{sending ? 'Enviando… analizar tu CV puede tardar unos segundos.' : 'Revisaremos tu postulación y te escribiremos al correo indicado.'}</p>
-              <button type="submit" className="btn btn-primary sm:min-w-52" disabled={sending}>
+              <button type="submit" className="btn btn-primary min-h-12 sm:min-w-56" disabled={sending}>
                 {sending ? 'Enviando…' : 'Enviar postulación'}
+                {!sending && <Icon name="send" size={18} />}
               </button>
             </div>
           </form>

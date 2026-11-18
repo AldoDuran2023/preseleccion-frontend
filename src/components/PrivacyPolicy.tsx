@@ -6,6 +6,7 @@ import { POLICY_VERSION, RETENTION_MONTHS } from '../lib/env';
 import { VIGENCIA_HORAS } from '../lib/pago';
 import { ArcoButton, ContactEmail } from './ContactLinks';
 import { Icon } from './Icons';
+import { PageHeader } from './PageHeader';
 
 const LINK = 'font-semibold text-primary-2 underline';
 const sections = [...policySections(RETENTION_MONTHS), ...paymentPrivacySections(VIGENCIA_HORAS)];
@@ -72,26 +73,16 @@ export function PrivacyPolicy() {
   );
 
   return (
-    <section id="privacidad" aria-labelledby="priv-title" className="pt-10 pb-20">
+    <section id="privacidad" aria-labelledby="priv-title" className="pt-8 pb-24">
       <div className="page-wrap">
-        <a href="#top" className="mb-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-onbg underline">
-          <span aria-hidden="true">←</span> Volver al inicio
-        </a>
-
-        <header className="max-w-3xl">
-          <p className="mb-2 text-sm font-semibold tracking-wide text-accent uppercase">Ley N.° 29733 · D.S. N.° 016-2024-JUS</p>
-          <h1 id="priv-title" className="text-[clamp(1.8rem,4vw,2.6rem)] text-onbg">
-            Política de privacidad
-          </h1>
-          <p className="mt-3 text-onbg-muted">{POLICY_INTRO}</p>
-          <p className="mt-4 flex flex-wrap gap-2 text-xs font-semibold text-onbg">
-            <span className="rounded-full border border-glass-line bg-glass px-3 py-1">Versión {POLICY_VERSION}</span>
-            <span className="rounded-full border border-glass-line bg-glass px-3 py-1">Actualizada el {formatDate(LAST_UPDATED)}</span>
-          </p>
+        <div className="max-w-3xl">
+          <PageHeader icon="shield" title="Política de privacidad" titleId="priv-title" chips={[`Versión ${POLICY_VERSION}`, `Actualizada el ${formatDate(LAST_UPDATED)}`, 'Ley N.° 29733']}>
+            {POLICY_INTRO}
+          </PageHeader>
           <p role="note" className="aviso mt-5">
             <strong>{ACADEMIC_NOTICE}</strong>
           </p>
-        </header>
+        </div>
 
         <section aria-labelledby="priv-essentials" className="mt-10">
           <h2 id="priv-essentials" className="mb-1 text-[1.35rem] text-onbg">
@@ -150,16 +141,14 @@ export function PrivacyPolicy() {
                   className="group scroll-mt-24 rounded-card border border-line bg-card shadow-card"
                 >
                   <summary className="flex cursor-pointer list-none items-start gap-3 p-5 [&::-webkit-details-marker]:hidden">
-                    <span aria-hidden="true" className="grid size-8 flex-none place-items-center rounded-full bg-step text-sm font-semibold text-step-ink">
+                    <span aria-hidden="true" className="mono grid size-8 flex-none place-items-center rounded-full bg-badge text-sm font-semibold text-badge-ink">
                       {i + 1}
                     </span>
                     <span className="flex-1">
                       <h2 className="text-[1.08rem]">{s.title}</h2>
                       <span className="mt-0.5 block text-sm text-muted">{s.lead}</span>
                     </span>
-                    <span aria-hidden="true" className="mt-1 text-muted transition-transform group-open:rotate-180 motion-reduce:transition-none">
-                      ▾
-                    </span>
+                    <Icon name="chevronDown" size={18} className="mt-1 flex-none text-muted transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" />
                   </summary>
                   <div className="grid gap-3 border-t border-line px-5 py-4 text-[0.95rem] text-ink sm:pl-16">
                     {s.paragraphs.map((p) => (
@@ -239,16 +228,14 @@ export function PrivacyPolicy() {
                 className="group scroll-mt-24 rounded-card border border-line bg-card shadow-card"
               >
                 <summary className="flex cursor-pointer list-none items-start gap-3 p-5 [&::-webkit-details-marker]:hidden">
-                  <span aria-hidden="true" className="grid size-8 flex-none place-items-center rounded-full bg-step text-sm font-semibold text-step-ink">
+                  <span aria-hidden="true" className="mono grid size-8 flex-none place-items-center rounded-full bg-badge text-sm font-semibold text-badge-ink">
                     {sections.length + 1}
                   </span>
                   <span className="flex-1">
                     <h2 className="text-[1.08rem]">Versión de la política</h2>
                     <span className="mt-0.5 block text-sm text-muted">Qué versión estás leyendo y cuándo se actualizó.</span>
                   </span>
-                  <span aria-hidden="true" className="mt-1 text-muted transition-transform group-open:rotate-180 motion-reduce:transition-none">
-                    ▾
-                  </span>
+                  <Icon name="chevronDown" size={18} className="mt-1 flex-none text-muted transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" />
                 </summary>
                 <div className="border-t border-line px-5 py-4 text-[0.95rem] text-ink sm:pl-16">
                   <p>
