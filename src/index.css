@@ -244,3 +244,37 @@
     @apply min-h-11 w-full rounded-input border border-input-line bg-card px-3.5 py-2.5 text-[0.95rem] text-ink transition duration-150 focus:border-focus focus:shadow-[0_0_0_4px_var(--ring)] focus:outline-none disabled:opacity-60;
   }
 }
+
+/* Impresión de la constancia de pago: solo se imprime el diálogo, siempre en tinta oscura sobre blanco (aunque el sitio esté en modo oscuro). */
+@media print {
+  :root,
+  [data-theme='dark'] {
+    --bg-solid: #ffffff;
+    --card: #ffffff;
+    --line: #cbd2dc;
+    --title: #000000;
+    --ink: #111827;
+    --muted: #374151;
+    --input-line: #9ca3af;
+    --danger: #b91c1c;
+    --badge-bg: #eef1f6;
+    --badge-ink: #111827;
+    --ok-bg: #e3f4ea;
+    --ok-ink: #14532d;
+    --notice-bg: #f1f5fd;
+    --notice-line: #1d4ed8;
+    color-scheme: light;
+  }
+  body {
+    background: #ffffff !important;
+    color: #111827;
+  }
+  #comprobante-imprimible,
+  #comprobante-imprimible * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  body > *:not(:has(#comprobante-imprimible)) {
+    display: none !important;
+  }
+}

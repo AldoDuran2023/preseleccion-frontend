@@ -37,9 +37,8 @@ describe('EmpresaPanel', () => {
   it('permite guardar la decisión sobre un postulante y cerrar la sesión', async () => {
     await entrarComo(/Agroexport/);
     await screen.findByRole('heading', { name: 'Agroexport Huaraz S.A.' });
-    // Los postulantes se listan en filas; la revisión se hace en un panel lateral.
-    const filas = await screen.findByRole('list', { name: 'Postulantes' });
-    fireEvent.click(filas.querySelector('button')!);
+    // Los postulantes se listan en una tabla; la revisión se hace en un panel lateral.
+    fireEvent.click((await screen.findAllByRole('button', { name: /^Revisar/ }))[0]);
     const panel = await screen.findByRole('dialog');
     fireEvent.click(within(panel).getByRole('radio', { name: /^No preseleccionado/ }));
     fireEvent.click(within(panel).getByRole('button', { name: /Guardar cambio/ }));
@@ -49,6 +48,16 @@ describe('EmpresaPanel', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }));
     expect(screen.getByRole('heading', { name: 'Accede a tu panel' })).toBeTruthy();
+  });
+
+  it('muestra el mapa de calor de requisitos y abre al postulante desde él', async () => {
+    await entrarComo(/TechAndes/);
+    await screen.findByText('Rosa Elena Chávez Paredes');
+    fireEvent.click(screen.getByRole('tab', { name: 'Mapa de calor' }));
+    expect(screen.getByRole('table', { name: /Mapa de calor/ })).toBeTruthy();
+    expect(screen.getAllByText('No cumple').length).toBeGreaterThan(0);
+    fireEvent.click(screen.getAllByRole('button', { name: /Rosa Elena/ })[0]);
+    expect(await screen.findByRole('dialog')).toBeTruthy();
   });
 
   it('crea una cuenta nueva, ve el panel vacío y luego entra con su contraseña', async () => {

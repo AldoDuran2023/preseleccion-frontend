@@ -12,6 +12,8 @@ export interface DatosPublicacion {
   requisitosObligatorios: string;
   /** Requisitos deseables, uno por línea (opcional). */
   requisitosDeseables?: string;
+  /** ID del perfil de referencia elegido al publicar (opcional, para estadísticas). */
+  perfilReferencia?: string;
 }
 
 export type ResultadoCobro =

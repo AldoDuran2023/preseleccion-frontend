@@ -1,7 +1,8 @@
-import type { ConvocatoriaEmpresa, Empresa, PostulacionEmpresa, Resultado, SesionEmpresa } from '../types/panel';
+import type { ConvocatoriaEmpresa, Empresa, PagoEmpresa, PostulacionEmpresa, Resultado, SesionEmpresa } from '../types/panel';
 import { CONVOCATORIAS, EMPRESAS, POSTULACIONES } from './panelData';
 import { ACCESO_URL, PANEL_URL, REGISTRO_URL } from './env';
 import { rucValido } from './pago';
+import { normalizarPagos, pagosDemo } from './pagos';
 
 /**
  * Capa de acceso del panel de empresas. HOY es una SIMULACIÓN local con datos ficticios (ver panelData.ts);
@@ -344,6 +345,17 @@ export async function listarConvocatorias(s: SesionEmpresa): Promise<Convocatori
   await esperar();
   const mias = CONVOCATORIAS.filter((c) => c.empresaId === s.empresaId);
   return mias.map((c) => conConteo(c, POSTULACIONES.filter((p) => p.convocatoriaId === c.id && p.empresaId === s.empresaId).map(aplicar))).sort((a, b) => b.inicio.localeCompare(a.inicio));
+}
+
+/** Equivale a `POST /panel` con `accion: 'pagos'`: los pagos de la empresa de la sesión (n8n los filtra por el token). */
+export async function listarPagos(s: SesionEmpresa): Promise<PagoEmpresa[]> {
+  exigir(s);
+  if (usaServidor(s)) {
+    const r = await pedirPanel<{ pagos?: unknown }>(s, { accion: 'pagos' });
+    return normalizarPagos(r.pagos);
+  }
+  await esperar();
+  return pagosDemo(CONVOCATORIAS.filter((c) => c.empresaId === s.empresaId));
 }
 
 /** Equivale a `GET /panel/postulaciones?convocatoria=`: rechaza convocatorias de otra empresa. */

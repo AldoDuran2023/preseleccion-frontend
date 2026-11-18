@@ -26,6 +26,8 @@ import { PAGO_MODO, PAGO_URL } from '../lib/env';
 import { crearCobro, guardarPendiente } from '../lib/pagoApi';
 import { obtenerSesion, perfilFacturacion } from '../lib/panelApi';
 import type { SesionEmpresa } from '../types/panel';
+import { PERFILES_REFERENCIA } from '../content/perfilesReferencia';
+import { ConfirmDialog } from './ConfirmDialog';
 
 type Step = 'datos' | 'resumen' | 'checkout' | 'resultado' | 'retorno';
 
@@ -66,6 +68,34 @@ export function PublishFlow() {
   const errors = validatePublicar(values);
   const shown = (f: PublicarField) => (touched[f] ? errors[f] : undefined);
   const set = <K extends keyof PublicarValues>(k: K, v: PublicarValues[K]) => setValues((p) => ({ ...p, [k]: v }));
+  /** Perfil de referencia elegido y el que está pendiente de confirmar (si la empresa ya editó lo que dejó el anterior). */
+  const [perfilId, setPerfilId] = useState('');
+  const [perfilPendiente, setPerfilPendiente] = useState<string | null>(null);
+
+  const camposDe = (perfil: (typeof PERFILES_REFERENCIA)[number] | undefined) => ({
+    puesto: perfil?.puesto ?? '',
+    descripcion: perfil?.descripcion ?? '',
+    requisitos: perfil?.obligatorios.join('\n') ?? '',
+    deseables: perfil?.deseables.join('\n') ?? '',
+  });
+  /** Todos los campos del perfil se cambian a la vez, para que puesto, descripción y requisitos siempre coincidan. */
+  const poner = (id: string) => {
+    const perfil = PERFILES_REFERENCIA.find((x) => x.id === id);
+    setPerfilId(id);
+    setPerfilPendiente(null);
+    if (perfil) setValues((p) => ({ ...p, ...camposDe(perfil) }));
+    setTouched((t) => ({ ...t, puesto: false, descripcion: false, requisitos: false }));
+  };
+  /** ¿La empresa escribió algo que no viene del perfil actual (o de nada)? Solo entonces se pide confirmar antes de reemplazar. */
+  const editado = () => {
+    const base = camposDe(PERFILES_REFERENCIA.find((x) => x.id === perfilId));
+    return (['puesto', 'descripcion', 'requisitos', 'deseables'] as const).some((k) => values[k].trim() !== base[k].trim() && values[k].trim() !== '');
+  };
+  const elegirPerfil = (id: string) => {
+    if (!id) return;
+    if (editado()) setPerfilPendiente(id);
+    else poner(id);
+  };
   const field = (f: PublicarField) => ({
     id: `pub-${f}`,
     'aria-invalid': shown(f) ? true : undefined,
@@ -106,7 +136,7 @@ export function PublishFlow() {
     if (REAL && sesion) {
       setErrorPago('');
       setPagando(true);
-      const r = await crearCobro({ correo: sesion.correo, puesto: values.puesto.trim(), descripcion: values.descripcion.trim(), requisitosObligatorios: values.requisitos.trim(), requisitosDeseables: values.deseables.trim() }, PAGO_URL);
+      const r = await crearCobro({ correo: sesion.correo, puesto: values.puesto.trim(), descripcion: values.descripcion.trim(), requisitosObligatorios: values.requisitos.trim(), requisitosDeseables: values.deseables.trim(), perfilReferencia: perfilId }, PAGO_URL);
       setPagando(false);
       if (!r.ok) return setErrorPago(r.message);
       guardarPendiente({ id: r.idConvocatoria, puesto: values.puesto.trim(), correo: values.correoFacturacion });
@@ -128,6 +158,8 @@ export function PublishFlow() {
     if (window.location.hash.includes('?')) window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#publicar`);
     setErrorPago('');
     setValues(valoresIniciales(sesion));
+    setPerfilId('');
+    setPerfilPendiente(null);
     setTouched({});
     setCobro(null);
     setAcepta(false);
@@ -188,12 +220,32 @@ export function PublishFlow() {
             </div>
           )}
 
+          {perfilPendiente && (
+            <ConfirmDialog titulo="¿Cambiar de perfil?" confirmar="Sí, reemplazar" onConfirm={() => poner(perfilPendiente)} onCancel={() => setPerfilPendiente(null)}>
+              <p>
+                Vas a pasar a <strong>{PERFILES_REFERENCIA.find((x) => x.id === perfilPendiente)?.puesto}</strong>. Se reemplazarán el puesto, la descripción y los requisitos que ya escribiste.
+              </p>
+            </ConfirmDialog>
+          )}
+
           {vista === 'retorno' && retorno && <PagoRetorno resultado={retorno.resultado} idConvocatoria={retorno.id} onRestart={reset} />}
 
           {vista === 'datos' && (
             <form ref={formRef} noValidate onSubmit={onDatos} className="rounded-card border border-line bg-card p-5 shadow-card sm:p-7 lg:col-start-1 lg:row-start-1">
               <h2 className="text-lg">Datos de la convocatoria</h2>
               <div className="mt-4 grid gap-x-5 gap-y-4 sm:grid-cols-2">
+                <div className="sm:col-span-2">
+                  <label htmlFor="pub-perfil" className={LABEL}>
+                    Partir de un perfil <span className="font-normal text-muted">(opcional)</span>
+                  </label>
+                  <select id="pub-perfil" className="field" value={perfilId} onChange={(e) => elegirPerfil(e.target.value)}>
+                    <option value="">Elegir un perfil de referencia…</option>
+                    {PERFILES_REFERENCIA.map((x) => (
+                      <option key={x.id} value={x.id}>{x.puesto}</option>
+                    ))}
+                  </select>
+                  <p className="mt-1 text-xs text-muted">Rellena puesto, descripción y requisitos como punto de partida; puedes editarlos o agregar los tuyos.</p>
+                </div>
                 <div className="sm:col-span-2">
                   <label htmlFor="pub-puesto" className={LABEL}>Puesto</label>
                   <input className="field" {...field('puesto')} value={values.puesto} onChange={(e) => set('puesto', e.target.value)} placeholder="Ej. Analista de datos" />

@@ -14,14 +14,19 @@ import {
   vigenteDe,
   type ConvocatoriaConConteo,
 } from '../lib/panelApi';
+import { resumenDe } from '../lib/requisitos';
 import type { PostulacionEmpresa, Resultado, SesionEmpresa } from '../types/panel';
 import { EmpresaLogin } from './EmpresaLogin';
 import { Paginator } from './Paginator';
-import { PostulanteFila, PostulantePanel, fecha, type ModoCv } from './PostulanteCard';
+import { PagosSection } from './PagosSection';
+import { MapaCalor } from './MapaCalor';
+import { PostulanteTabla, PostulantePanel, fecha, type ModoCv } from './PostulanteCard';
 import { RevisionDrawer } from './RevisionDrawer';
 
 const BADGE = 'rounded-md px-2 py-0.5 text-xs font-semibold';
 const CHIP = 'min-h-9 cursor-pointer rounded-full border px-3 text-xs font-semibold';
+
+type Orden = 'fecha-desc' | 'fecha-asc' | 'nombre-asc' | 'coincidencia-desc';
 
 /** Lo que ve la empresa sobre la publicación de cada convocatoria. */
 function publicacion(c: ConvocatoriaConConteo): { texto: string; clase: string } {
@@ -32,7 +37,7 @@ function publicacion(c: ConvocatoriaConConteo): { texto: string; clase: string }
 }
 
 const CONV_POR_PAGINA = 5;
-const POST_POR_PAGINA = 8;
+const POST_POR_PAGINAS = [10, 15, 25] as const;
 
 type Filtro = 'todos' | 'pendientes' | Resultado;
 
@@ -65,6 +70,7 @@ function Contenido({ sesion, onSalir }: { sesion: SesionEmpresa; onSalir: (mensa
   const [selId, setSelId] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [pagConv, setPagConv] = useState(1);
+  const [vista, setVista] = useState<'convocatorias' | 'pagos'>('convocatorias');
 
   const cargar = useCallback(async () => {
     try {
@@ -95,19 +101,43 @@ function Contenido({ sesion, onSalir }: { sesion: SesionEmpresa; onSalir: (mensa
 
   return (
     <section id="empresa" aria-labelledby="panel-title" className="pt-10 pb-20">
-      <div className="page-wrap">
+      <div className="w-full px-5 sm:px-8 lg:px-10">
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="mb-2 text-sm font-semibold tracking-wide text-accent uppercase">Panel de empresa</p>
-            <h1 id="panel-title" className="text-[clamp(1.6rem,3.5vw,2.2rem)] text-onbg">
-              {sesion.razonSocial}
-            </h1>
+            <div className="flex items-center gap-2">
+              <h1 id="panel-title" className="text-[clamp(1.6rem,3.5vw,2.2rem)] text-onbg">
+                {sesion.razonSocial}
+              </h1>
+              {sesion.remota && (
+                <div className="group relative flex-none self-center">
+                  <button
+                    type="button"
+                    aria-label="Información sobre privacidad del panel"
+                    className="flex size-5 cursor-default items-center justify-center rounded-full border border-current text-[0.6rem] font-bold text-muted transition-colors hover:border-primary hover:text-primary focus-visible:border-primary focus-visible:text-primary"
+                  >
+                    i
+                  </button>
+                  {/* Tooltip */}
+                  <div
+                    role="tooltip"
+                    className="pointer-events-none absolute left-1/2 top-full z-20 mt-2 w-72 -translate-x-1/2 rounded-card border border-line bg-card p-3.5 text-sm text-ink opacity-0 shadow-card transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100"
+                  >
+                    <div className="absolute -top-1.5 left-1/2 size-3 -translate-x-1/2 rotate-45 border-l border-t border-line bg-card" />
+                    <p className="font-semibold text-title">Privacidad y datos</p>
+                    <p className="mt-1 text-xs leading-relaxed text-muted">
+                      Solo ves las convocatorias y postulantes de tu empresa. Tus decisiones se guardan en tu cuenta y cada postulante aparece únicamente si aceptó compartir sus datos contigo.
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
             <p className="mt-1 text-sm text-onbg-muted">
               RUC {sesion.ruc} · {sesion.representante} · {sesion.correo}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <a href="#publicar" className="btn btn-outline">
+            <a href="#publicar" className="btn btn-primary">
               Publicar convocatoria
             </a>
             <button type="button" className="btn btn-ghost" onClick={() => onSalir()}>
@@ -116,12 +146,25 @@ function Contenido({ sesion, onSalir }: { sesion: SesionEmpresa; onSalir: (mensa
           </div>
         </header>
 
-        {sesion.remota ? (
-          <p role="note" className="aviso mt-5">
-            Solo ves las convocatorias y postulantes de tu empresa. Tus decisiones se guardan en tu cuenta y cada postulante se muestra solo si aceptó compartir sus datos con la empresa.
-          </p>
-        ) : (
-        <div role="note" className="aviso mt-5">
+        <div role="tablist" aria-label="Secciones del panel" className="mt-5 flex gap-2">
+          {(['convocatorias', 'pagos'] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              role="tab"
+              aria-selected={vista === v}
+              onClick={() => setVista(v)}
+              className={`${CHIP} ${vista === v ? 'border-primary bg-primary text-white' : 'border-input-line bg-card text-ink hover:border-focus'}`}
+            >
+              {v === 'convocatorias' ? 'Convocatorias' : 'Pagos'}
+            </button>
+          ))}
+        </div>
+
+        {vista === 'pagos' && <PagosSection sesion={sesion} onSalir={onSalir} />}
+
+        {!sesion.remota && (
+          <div role="note" className="aviso mt-5">
             <strong>Demostración con datos ficticios.</strong> Solo ves las convocatorias y postulantes de tu empresa; las decisiones que guardes quedan en este navegador.{' '}
             <button
               type="button"
@@ -136,7 +179,7 @@ function Contenido({ sesion, onSalir }: { sesion: SesionEmpresa; onSalir: (mensa
           </div>
         )}
 
-        {error && (
+        {vista === 'convocatorias' && error && (
           <p role="alert" className="mt-5 text-danger">
             {error}{' '}
             <button type="button" className="cursor-pointer font-semibold underline" onClick={() => void cargar()}>
@@ -145,9 +188,9 @@ function Contenido({ sesion, onSalir }: { sesion: SesionEmpresa; onSalir: (mensa
           </p>
         )}
 
-        {!convs && !error && <p className="mt-8 text-onbg-muted">Cargando tus convocatorias…</p>}
+        {vista === 'convocatorias' && !convs && !error && <p className="mt-8 text-onbg-muted">Cargando tus convocatorias…</p>}
 
-        {convs && convs.length === 0 && (
+        {vista === 'convocatorias' && convs && convs.length === 0 && (
           <div className="mt-8 rounded-card border border-line bg-card p-6 shadow-card">
             <h2 className="text-lg">Aún no tienes convocatorias</h2>
             <p className="mt-1 text-muted">Publica la primera y recibe postulaciones con preselección automática.</p>
@@ -157,14 +200,14 @@ function Contenido({ sesion, onSalir }: { sesion: SesionEmpresa; onSalir: (mensa
           </div>
         )}
 
-        {convs && convs.length > 0 && (
+        {vista === 'convocatorias' && convs && convs.length > 0 && (
           <>
             <p className="mt-5 text-sm text-onbg-muted">
               {convs.length} {convs.length === 1 ? 'convocatoria' : 'convocatorias'} · {totales.total} postulaciones · <strong className="text-onbg">{totales.pend} por revisar</strong>
             </p>
-            <div className="mt-4 grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
-              <div className="min-w-0">
-              <ul aria-label="Tus convocatorias" className="space-y-3">
+            <div className="mt-4 grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)]">
+              <div className="min-w-0 lg:sticky lg:top-24">
+              <ul aria-label="Tus convocatorias" className="space-y-2.5">
                 {paginaConv.items.map((c) => {
                   const pub = publicacion(c);
                   const activo = c.id === selId;
@@ -174,18 +217,18 @@ function Contenido({ sesion, onSalir }: { sesion: SesionEmpresa; onSalir: (mensa
                         type="button"
                         aria-current={activo ? 'true' : undefined}
                         onClick={() => elegir(c.id)}
-                        className={`w-full cursor-pointer rounded-card border bg-card p-4 text-left shadow-card transition hover:border-focus ${activo ? 'border-focus ring-2 ring-[var(--ring)]' : 'border-line'}`}
+                        className={`w-full cursor-pointer rounded-card border bg-card p-3.5 text-left shadow-card transition hover:border-focus ${activo ? 'border-focus ring-2 ring-[var(--ring)]' : 'border-line'}`}
                       >
                         <span className="flex flex-wrap items-center gap-1.5">
                           <span className={`${BADGE} bg-badge text-badge-ink`}>{c.id}</span>
                           <span className={`${BADGE} ${pub.clase}`}>{pub.texto}</span>
                         </span>
-                        <span className="mt-2 block text-base font-semibold text-title">{c.puesto}</span>
-                        <span className="mt-1 block text-sm text-muted">
+                        <span className="mt-2 block text-[0.9rem] font-semibold text-title leading-snug">{c.puesto}</span>
+                        <span className="mt-1 block text-xs text-muted">
                           {c.total} {c.total === 1 ? 'postulación' : 'postulaciones'}
-                          {c.total > 0 && ` · ${c.preseleccionados} presel. · ${c.revisionManual} a revisar · ${c.noPreseleccionados} no presel.`}
+                          {c.total > 0 && ` · ${c.preseleccionados} presel. · ${c.revisionManual} rev. · ${c.noPreseleccionados} no presel.`}
                         </span>
-                        {c.pendientesDeRevision > 0 && <span className="mt-1 block text-xs font-semibold text-primary-2">{c.pendientesDeRevision} por revisar</span>}
+                        {c.pendientesDeRevision > 0 && <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary"><span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />{c.pendientesDeRevision} por revisar</span>}
                       </button>
                     </li>
                   );
@@ -210,6 +253,9 @@ function Detalle({ sesion, conv, onCambio, onSalir }: { sesion: SesionEmpresa; c
   const [filtro, setFiltro] = useState<Filtro | null>(null);
   const [busqueda, setBusqueda] = useState('');
   const [pagina, setPagina] = useState(1);
+  const [postPorPagina, setPostPorPagina] = useState<typeof POST_POR_PAGINAS[number]>(10);
+  const [orden, setOrden] = useState<Orden>('fecha-desc');
+  const [vista, setVista] = useState<'lista' | 'mapa'>('lista');
   const [abierta, setAbierta] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [guardado, setGuardado] = useState('');
@@ -261,51 +307,98 @@ function Detalle({ sesion, conv, onCambio, onSalir }: { sesion: SesionEmpresa; c
   };
 
   const pendientes = (lista ?? []).filter((p) => p.revision === 'Pendiente').length;
-  // Al entrar se muestra lo que falta por revisar; si ya no queda nada, todo.
   const filtroActivo: Filtro = filtro ?? (pendientes > 0 ? 'pendientes' : 'todos');
   const q = fold(busqueda.trim());
-  const visibles = (lista ?? []).filter(
+
+  const filtrados = (lista ?? []).filter(
     (p) =>
       (filtroActivo === 'todos' ? true : filtroActivo === 'pendientes' ? p.revision === 'Pendiente' : vigenteDe(p) === filtroActivo) &&
       (!q || fold(`${p.nombre} ${p.dni} ${p.correo}`).includes(q)),
   );
+
+  const visibles = useMemo(() => {
+    const copy = [...filtrados];
+    if (orden === 'fecha-desc') copy.sort((a, b) => b.fechaAnalisis.localeCompare(a.fechaAnalisis));
+    else if (orden === 'fecha-asc') copy.sort((a, b) => a.fechaAnalisis.localeCompare(b.fechaAnalisis));
+    else if (orden === 'nombre-asc') copy.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+    else if (orden === 'coincidencia-desc') copy.sort((a, b) => (resumenDe(b).pct ?? -1) - (resumenDe(a).pct ?? -1));
+    return copy;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lista, filtroActivo, q, orden]);
+
   const cuenta = (r: Resultado) => (lista ?? []).filter((p) => vigenteDe(p) === r).length;
   const FILTROS: { id: Filtro; etiqueta: string }[] = [
-    { id: 'pendientes', etiqueta: `Por revisar (${pendientes})` },
     { id: 'todos', etiqueta: `Todos (${lista?.length ?? 0})` },
+    { id: 'pendientes', etiqueta: `Por revisar (${pendientes})` },
     { id: 'Preseleccionado', etiqueta: `Preseleccionados (${cuenta('Preseleccionado')})` },
-    { id: 'Revisión manual', etiqueta: `Revisión manual (${cuenta('Revisión manual')})` },
-    { id: 'No preseleccionado', etiqueta: `No preseleccionados (${cuenta('No preseleccionado')})` },
+    { id: 'Revisión manual', etiqueta: `Rev. manual (${cuenta('Revisión manual')})` },
+    { id: 'No preseleccionado', etiqueta: `No presel. (${cuenta('No preseleccionado')})` },
   ];
-  const pag = paginate(visibles, pagina, POST_POR_PAGINA);
+
+  const pag = paginate(visibles, pagina, postPorPagina);
   const idx = abierta ? visibles.findIndex((p) => p.id === abierta) : -1;
   const actual = idx >= 0 ? visibles[idx] : null;
   const abrirPorIndice = (i: number) => {
     const p = visibles[i];
     if (!p) return;
     setAbierta(p.id);
-    setPagina(Math.floor(i / POST_POR_PAGINA) + 1);
+    setPagina(Math.floor(i / postPorPagina) + 1);
   };
   const cambiarFiltro = (f: Filtro) => {
     setFiltro(f);
     setPagina(1);
   };
 
+  const barra = [
+    { r: 'Preseleccionado' as const, n: cuenta('Preseleccionado'), c: 'bg-ok-ink', t: 'presel.' },
+    { r: 'Revisión manual' as const, n: cuenta('Revisión manual'), c: 'bg-notice-line', t: 'rev. manual' },
+    { r: 'No preseleccionado' as const, n: cuenta('No preseleccionado'), c: 'bg-danger', t: 'no presel.' },
+  ];
+  const totalLista = lista?.length ?? 0;
+
   return (
     <div>
-      <div className="rounded-card border border-line bg-card p-5 shadow-card">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className={`${BADGE} bg-badge text-badge-ink`}>{conv.id}</span>
-          <span className={`${BADGE} ${pub.clase}`}>{pub.texto}</span>
+      {/* Cabecera compacta: lo esencial en dos líneas; la descripción se abre bajo demanda. */}
+      <div className="rounded-card border border-line bg-card px-4 py-3 shadow-card">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+            <h2 className="truncate text-lg text-title">{conv.puesto}</h2>
+            <span className={`${BADGE} bg-badge text-badge-ink`}>{conv.id}</span>
+            <span className={`${BADGE} ${pub.clase}`}>{pub.texto}</span>
+          </div>
+          <p className="text-xs text-muted">
+            {fecha(conv.inicio)} – {fecha(conv.cierre)} · tope {conv.tope} · <strong className="text-ink">{conv.total} postulaciones</strong>
+            {pendientes > 0 && <> · <strong className="text-primary">{pendientes} por revisar</strong></>}
+          </p>
         </div>
-        <h2 className="mt-2 text-xl text-title">{conv.puesto}</h2>
-        <p className="mt-1 text-sm text-muted">
-          {fecha(conv.inicio)} – {fecha(conv.cierre)} · tope de {conv.tope} postulaciones
-        </p>
-        <p className="mt-3 text-sm text-ink">{conv.descripcion}</p>
+
+        {totalLista > 0 && (
+          <div className="mt-2.5">
+            <div className="flex h-1.5 overflow-hidden rounded-full bg-skeleton" role="img" aria-label={barra.map((x) => `${x.n} ${x.t}`).join(', ')}>
+              {barra.map((x) => x.n > 0 && <span key={x.r} className={x.c} style={{ width: `${(x.n / totalLista) * 100}%` }} />)}
+            </div>
+            <p className="mt-1 flex flex-wrap gap-x-3 text-xs text-muted">
+              {barra.map((x) => (
+                <span key={x.r} className="inline-flex items-center gap-1"><span aria-hidden="true" className={`size-2 rounded-full ${x.c}`} />{x.n} {x.t}</span>
+              ))}
+            </p>
+          </div>
+        )}
+
+        <details className="group mt-2">
+          <summary className="cursor-pointer list-none text-xs font-semibold text-primary-2 [&::-webkit-details-marker]:hidden">
+            <span className="group-open:hidden">Ver descripción y requisitos ▾</span>
+            <span className="hidden group-open:inline">Ocultar descripción ▴</span>
+          </summary>
+          <p className="mt-2 text-sm text-ink">{conv.descripcion}</p>
+          <div className="mt-2 grid gap-3 text-sm sm:grid-cols-2">
+            <div><p className="text-xs font-semibold uppercase text-muted">Obligatorios</p><ul className="mt-1 list-disc pl-4 text-ink">{conv.obligatorios.map((r) => <li key={r}>{r}</li>)}</ul></div>
+            {conv.deseables.length > 0 && <div><p className="text-xs font-semibold uppercase text-muted">Deseables</p><ul className="mt-1 list-disc pl-4 text-ink">{conv.deseables.map((r) => <li key={r}>{r}</li>)}</ul></div>}
+          </div>
+        </details>
 
         {conv.estadoPago === 'Pendiente de pago' && (
-          <p className="aviso mt-4">
+          <p className="aviso mt-3">
             Esta convocatoria aún no se publica: falta el pago{conv.enlaceVence ? ` (el enlace vence el ${fecha(conv.enlaceVence)})` : ''}. No recibe postulaciones hasta entonces.{' '}
             <a className="font-semibold text-primary-2 underline" href="#publicar">
               Ir a pagar
@@ -313,14 +406,14 @@ function Detalle({ sesion, conv, onCambio, onSalir }: { sesion: SesionEmpresa; c
           </p>
         )}
         {conv.estadoPago === 'Expirado' && (
-          <p className="aviso mt-4">
+          <p className="aviso mt-3">
             El enlace de pago venció y la convocatoria no se publicó.{' '}
             <a className="font-semibold text-primary-2 underline" href="#publicar">
               Generar un enlace nuevo
             </a>
           </p>
         )}
-        {conv.estadoPago === 'Activa' && conv.estado === 'Cerrada' && <p className="aviso mt-4">Esta convocatoria está cerrada: ya no recibe postulaciones, pero puedes seguir revisando las que llegaron.</p>}
+        {conv.estadoPago === 'Activa' && conv.estado === 'Cerrada' && <p className="aviso mt-3">Esta convocatoria está cerrada: ya no recibe postulaciones, pero puedes seguir revisando las que llegaron.</p>}
       </div>
 
       {error && (
@@ -336,7 +429,10 @@ function Detalle({ sesion, conv, onCambio, onSalir }: { sesion: SesionEmpresa; c
 
       {lista && lista.length > 0 && (
         <>
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+          {/* Barra de herramientas */}
+          <div className="mt-5 space-y-3">
+            {/* Filtros de chip */}
+            <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Filtrar postulaciones">
               {FILTROS.map((f) => (
                 <button
@@ -351,22 +447,61 @@ function Detalle({ sesion, conv, onCambio, onSalir }: { sesion: SesionEmpresa; c
                 </button>
               ))}
             </div>
-            <div className="w-full sm:w-64">
-              <label htmlFor="buscar-postulante" className="sr-only">
-                Buscar postulante por nombre, DNI o correo
-              </label>
-              <input
-                id="buscar-postulante"
-                type="search"
-                className="field min-h-9 py-1.5 text-sm"
-                placeholder="Buscar nombre, DNI o correo…"
-                value={busqueda}
-                onChange={(e) => {
-                  setBusqueda(e.target.value);
-                  setPagina(1);
-                }}
-                autoComplete="off"
-              />
+            <div role="tablist" aria-label="Vista de postulantes" className="inline-flex rounded-full border border-input-line bg-card p-0.5">
+              {([['lista', 'Lista'], ['mapa', 'Mapa de calor']] as const).map(([v, t]) => (
+                <button key={v} type="button" role="tab" aria-selected={vista === v} onClick={() => setVista(v)} className={`min-h-8 cursor-pointer rounded-full px-3 text-xs font-semibold ${vista === v ? 'bg-primary text-white' : 'text-ink hover:text-primary-2'}`}>
+                  {t}
+                </button>
+              ))}
+            </div>
+            </div>
+
+            {/* Búsqueda + ordenamiento + por página */}
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="min-w-0 flex-1">
+                <label htmlFor="buscar-postulante" className="sr-only">
+                  Buscar postulante por nombre, DNI o correo
+                </label>
+                <input
+                  id="buscar-postulante"
+                  type="search"
+                  className="field min-h-9 py-1.5 text-sm"
+                  placeholder="Buscar nombre, DNI o correo…"
+                  value={busqueda}
+                  onChange={(e) => {
+                    setBusqueda(e.target.value);
+                    setPagina(1);
+                  }}
+                  autoComplete="off"
+                />
+              </div>
+
+              <div className="flex shrink-0 items-center gap-2">
+                <label htmlFor="orden-postulantes" className="sr-only">Ordenar por</label>
+                <select
+                  id="orden-postulantes"
+                  className="field min-h-9 py-1.5 text-sm"
+                  value={orden}
+                  onChange={(e) => { setOrden(e.target.value as Orden); setPagina(1); }}
+                >
+                  <option value="fecha-desc">Fecha ↓</option>
+                  <option value="fecha-asc">Fecha ↑</option>
+                  <option value="nombre-asc">Nombre A–Z</option>
+                  <option value="coincidencia-desc">Coincidencia ↓</option>
+                </select>
+
+                <label htmlFor="por-pagina" className="sr-only">Registros por página</label>
+                <select
+                  id="por-pagina"
+                  className="field min-h-9 py-1.5 text-sm"
+                  value={postPorPagina}
+                  onChange={(e) => { setPostPorPagina(Number(e.target.value) as typeof POST_POR_PAGINAS[number]); setPagina(1); }}
+                >
+                  {POST_POR_PAGINAS.map((n) => (
+                    <option key={n} value={n}>{n} por página</option>
+                  ))}
+                </select>
+              </div>
             </div>
           </div>
 
@@ -387,12 +522,35 @@ function Detalle({ sesion, conv, onCambio, onSalir }: { sesion: SesionEmpresa; c
             </p>
           ) : (
             <>
-              <ul aria-label="Postulantes" className="m-0 mt-4 grid list-none gap-2.5 p-0">
-                {pag.items.map((p) => (
-                  <PostulanteFila key={p.id} p={p} onAbrir={() => setAbierta(p.id)} />
-                ))}
-              </ul>
-              <Paginator pagina={pag} onPage={setPagina} cosas="postulantes" />
+              {vista === 'mapa' && <MapaCalor items={pag.items} todos={visibles} onAbrir={setAbierta} />}
+              {/* Tabla de postulantes */}
+              {vista === 'lista' && <div className="mt-4 overflow-x-auto rounded-card border border-line shadow-card">
+                <table className="w-full min-w-[640px] border-collapse bg-card text-sm">
+                  <thead>
+                    <tr className="border-b border-line bg-page text-left">
+                      <th scope="col" className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-muted">Postulante</th>
+                      <th scope="col" className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-muted">Resultado IA</th>
+                      <th scope="col" className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-muted">Coincidencia</th>
+                      <th scope="col" className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-muted">Estado RR. HH.</th>
+                      <th scope="col" className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-muted">Fecha</th>
+                      <th scope="col" className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-muted"><span className="sr-only">Acciones</span></th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-line">
+                    {pag.items.map((p) => (
+                      <PostulanteTabla key={p.id} p={p} onAbrir={() => setAbierta(p.id)} />
+                    ))}
+                  </tbody>
+                </table>
+              </div>}
+
+              {/* Paginación mejorada */}
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                <p className="text-sm text-onbg-muted" aria-live="polite">
+                  Mostrando {pag.from}–{pag.to} de {pag.total} postulantes
+                </p>
+                <Paginator pagina={pag} onPage={setPagina} cosas="postulantes" />
+              </div>
             </>
           )}
         </>

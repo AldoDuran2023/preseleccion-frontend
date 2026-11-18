@@ -1,6 +1,9 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
+  readonly VITE_EMISOR_RUC?: string;
+  readonly VITE_EMISOR_RAZON?: string;
+  readonly VITE_EMISOR_DIRECCION?: string;
   readonly VITE_N8N_WEBHOOK_URL?: string;
   readonly VITE_N8N_FORM_URL?: string;
   readonly VITE_N8N_APPLY_URL?: string;

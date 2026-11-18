@@ -16,3 +16,7 @@ export const REGISTRO_URL = import.meta.env.VITE_N8N_REGISTRO_URL ?? '';
 export const ACCESO_URL = import.meta.env.VITE_N8N_ACCESO_URL ?? '';
 /** Webhook POST del panel de empresas (datos y revisiones desde Notion, con el token de sesión). Vacío = datos de ejemplo locales. */
 export const PANEL_URL = import.meta.env.VITE_N8N_PANEL_URL ?? '';
+/** Datos del emisor (Alfa Lobo) que se imprimen en la constancia de pago. */
+export const EMISOR_RUC = import.meta.env.VITE_EMISOR_RUC ?? '';
+export const EMISOR_RAZON = import.meta.env.VITE_EMISOR_RAZON || 'Alfa Lobo';
+export const EMISOR_DIRECCION = import.meta.env.VITE_EMISOR_DIRECCION ?? '';

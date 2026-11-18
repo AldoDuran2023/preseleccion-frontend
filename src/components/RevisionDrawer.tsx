@@ -57,7 +57,7 @@ export function RevisionDrawer({ titulo, subtitulo, posicion, onClose, onAnterio
         aria-modal="true"
         aria-labelledby="revision-title"
         onClick={(e) => e.stopPropagation()}
-        className="flex h-full w-full max-w-2xl flex-col bg-card shadow-card"
+        className="flex h-full w-full max-w-3xl flex-col bg-card shadow-card"
       >
         <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-2.5">
           <button ref={cerrar} type="button" onClick={onClose} className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-input px-1 text-sm font-semibold text-primary-2">
@@ -76,10 +76,17 @@ export function RevisionDrawer({ titulo, subtitulo, posicion, onClose, onAnterio
           </div>
         </div>
         <div className="flex-1 overflow-y-auto p-5">
-          <h2 id="revision-title" className="text-xl text-title">
-            {titulo}
-          </h2>
-          <p className="mt-0.5 mb-5 text-sm text-muted">{subtitulo}</p>
+          <div className="mb-5 flex items-center gap-3">
+            <span aria-hidden="true" className="flex size-11 flex-none items-center justify-center rounded-full bg-badge text-sm font-semibold text-badge-ink">
+              {titulo.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()}
+            </span>
+            <div className="min-w-0">
+              <h2 id="revision-title" className="truncate text-xl text-title">
+                {titulo}
+              </h2>
+              <p className="text-sm text-muted">{subtitulo}</p>
+            </div>
+          </div>
           {children}
         </div>
       </div>

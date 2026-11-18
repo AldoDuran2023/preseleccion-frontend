@@ -68,3 +68,36 @@ export interface SesionEmpresa {
   /** Token de sesión emitido por el servidor para las cuentas guardadas en Notion. */
   token?: string;
 }
+
+export type EstadoPagoMp = 'Aprobado' | 'Pendiente' | 'Rechazado' | 'Reembolsado' | 'Contracargo';
+
+/** Comprobante electrónico emitido por el outsourcing contable (no por este sitio). */
+export interface ComprobanteEmitido {
+  tipo: 'Factura' | 'Boleta';
+  /** Ej. F001 */
+  serie: string;
+  /** Correlativo, ej. 000123 */
+  numero: string;
+  estado: 'Emitido' | 'Pendiente de emisión' | 'Anulado';
+  /** Enlaces al PDF y XML oficiales (https). */
+  pdfUrl?: string;
+  xmlUrl?: string;
+}
+
+/** Un pago hecho por la empresa para publicar una convocatoria. */
+export interface PagoEmpresa {
+  /** ID del pago en Mercado Pago. */
+  id: string;
+  convocatoriaId: string;
+  puesto: string;
+  /** Fecha del pago, ISO. */
+  fecha: string;
+  medio: string;
+  estado: EstadoPagoMp;
+  subtotal: number;
+  igv: number;
+  total: number;
+  comprobante: ComprobanteEmitido | null;
+  /** Dato de ejemplo local: la constancia lleva la marca «sin validez tributaria». */
+  demo?: boolean;
+}
