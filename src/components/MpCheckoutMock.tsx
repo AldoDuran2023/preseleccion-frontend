@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Icon } from './Icons';
 import { soles, type Cobro, type Escenario, type MedioPago } from '../lib/pago';
 
 interface Props {
@@ -30,10 +31,10 @@ export function MpCheckoutMock({ cobro, puesto, escenario, onPay, onCancel }: Pr
   };
 
   return (
-    <div className="overflow-hidden rounded-card border border-line bg-card shadow-card" aria-label="Simulación de la página de Mercado Pago">
+    <div className="animate-rise overflow-hidden rounded-card border border-line bg-card shadow-card" aria-label="Simulación de la página de Mercado Pago">
       <div className="flex items-center gap-2 border-b border-line bg-skeleton px-3 py-2 text-xs text-muted">
-        <span aria-hidden="true">🔒</span>
-        <span className="truncate font-mono">www.mercadopago.com.pe/checkout/v1/redirect?pref_id={cobro.preferenceId}</span>
+        <Icon name="lock" size={14} />
+        <span className="mono truncate">www.mercadopago.com.pe/checkout/v1/redirect?pref_id={cobro.preferenceId}</span>
       </div>
 
       <div className="bg-[#ffe600] px-5 py-3 text-[#2d3277]">
@@ -55,7 +56,7 @@ export function MpCheckoutMock({ cobro, puesto, escenario, onPay, onCancel }: Pr
                 {MEDIOS.map((m) => (
                   <label
                     key={m.id}
-                    className={`flex cursor-pointer items-start gap-3 rounded-input border p-3.5 transition-colors ${
+                    className={`flex cursor-pointer items-start gap-3 rounded-input border p-4 transition-colors ${
                       medio === m.id ? 'border-focus bg-notice' : 'border-input-line bg-card hover:border-focus'
                     }`}
                   >
@@ -82,7 +83,7 @@ export function MpCheckoutMock({ cobro, puesto, escenario, onPay, onCancel }: Pr
           )}
         </div>
 
-        <aside className="h-fit rounded-input border border-line p-4 text-sm">
+        <aside className="h-fit rounded-card border border-line bg-glass p-5 text-sm">
           <p className="font-semibold text-title">Resumen</p>
           <p className="mt-1 text-muted">Publicación de convocatoria</p>
           <p className="truncate text-muted">{puesto}</p>
@@ -100,12 +101,12 @@ export function MpCheckoutMock({ cobro, puesto, escenario, onPay, onCancel }: Pr
               <dd>{soles(cobro.importe.total)}</dd>
             </div>
           </dl>
-          <button type="button" className="btn btn-primary mt-4 w-full" onClick={expired ? onCancel : pay} disabled={paying}>
+          <button type="button" className="btn btn-primary mt-4 min-h-12 w-full" onClick={expired ? onCancel : pay} disabled={paying}>
             {expired ? 'Volver al sitio' : paying ? 'Procesando…' : `Pagar ${soles(cobro.importe.total)}`}
           </button>
           {!expired && (
             <p className="mt-3 text-center text-xs text-muted">
-              🔒 Pago seguro procesado por Mercado Pago. Compra sujeta a los{' '}
+              <Icon name="lock" size={12} className="mr-1 inline align-[-1px]" />Pago seguro procesado por Mercado Pago. Compra sujeta a los{' '}
               <a className="underline" href="#terminos" target="_blank" rel="noopener noreferrer">
                 términos<span className="sr-only"> (se abre en una pestaña nueva)</span>
               </a>

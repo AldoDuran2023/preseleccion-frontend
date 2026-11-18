@@ -7,7 +7,7 @@ import { ComprobanteModal } from './ComprobanteModal';
 import { Icon } from './Icons';
 import { fecha } from './PostulanteCard';
 
-const BADGE = 'rounded-md px-2 py-0.5 text-xs font-semibold';
+const BADGE = 'rounded-full px-2.5 py-0.5 text-xs font-semibold';
 const CLASE: Record<EstadoPagoMp, string> = {
   Aprobado: 'bg-ok text-ok-ink',
   Pendiente: 'border border-notice-line/40 bg-notice text-ink',
@@ -43,7 +43,7 @@ export function PagosSection({ sesion, onSalir }: Props) {
   const pagado = useMemo(() => (pagos ?? []).filter((p) => p.estado === 'Aprobado').reduce((a, p) => a + p.total, 0), [pagos]);
 
   return (
-    <div className="mt-5">
+    <div className="mt-6 animate-rise">
       {error && (
         <p role="alert" className="text-danger">
           {error}{' '}
@@ -54,21 +54,34 @@ export function PagosSection({ sesion, onSalir }: Props) {
       )}
       {!pagos && !error && <p className="text-onbg-muted">Cargando tus pagos…</p>}
       {pagos && pagos.length === 0 && (
-        <div className="rounded-card border border-line bg-card p-6 shadow-card">
+        <div className="rounded-card border border-line bg-card p-8 text-center shadow-card">
+          <span aria-hidden="true" className="mx-auto mb-3 grid size-12 place-items-center rounded-input bg-badge text-primary-2">
+            <Icon name="receipt" size={24} />
+          </span>
           <h2 className="text-lg">Aún no tienes pagos</h2>
           <p className="mt-1 text-muted">Aquí verás cada pago de publicación y su comprobante.</p>
         </div>
       )}
       {pagos && pagos.length > 0 && (
         <>
-          <p className="text-sm text-onbg-muted">
-            {pagos.length} {pagos.length === 1 ? 'pago' : 'pagos'} · total pagado <strong className="text-onbg">{soles(pagado)}</strong> (incluye IGV)
-          </p>
-          <div className="mt-3 overflow-x-auto rounded-card border border-line shadow-card">
+          <dl className="grid gap-3 sm:grid-cols-3">
+            {[
+              ['Total pagado', soles(pagado), 'IGV incluido'],
+              ['Pagos', String(pagos.length), pagos.length === 1 ? 'registrado' : 'registrados'],
+              ['Con comprobante', String(pagos.filter((p) => p.comprobante).length), 'emitidos'],
+            ].map(([k, v, n]) => (
+              <div key={k} className="rounded-card border border-line bg-card px-5 py-4 shadow-card">
+                <dt className="text-xs font-medium text-muted">{k}</dt>
+                <dd className="mono mt-1 text-2xl font-semibold text-title">{v}</dd>
+                <dd className="text-xs text-muted">{n}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="mt-4 overflow-x-auto rounded-card border border-line bg-card shadow-card">
             <table className="w-full min-w-[760px] border-collapse bg-card text-sm">
               <caption className="sr-only">Pagos de la empresa</caption>
               <thead>
-                <tr className="border-b border-line bg-page text-left">
+                <tr className="border-b border-line bg-glass text-left">
                   {['Fecha', 'Convocatoria', 'Medio', 'Importe', 'Estado', 'Comprobante'].map((h) => (
                     <th key={h} scope="col" className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-muted">
                       {h}
@@ -87,7 +100,7 @@ export function PagosSection({ sesion, onSalir }: Props) {
                       <td className="px-4 py-3 whitespace-nowrap text-ink">{fecha(p.fecha)}</td>
                       <td className="px-4 py-3">
                         <span className="block font-medium text-title">{p.puesto}</span>
-                        <span className="text-xs text-muted">
+                        <span className="mono text-xs text-muted">
                           {p.convocatoriaId} · pago {p.id}
                         </span>
                       </td>
@@ -112,7 +125,7 @@ export function PagosSection({ sesion, onSalir }: Props) {
                         )}
                       </td>
                       <td className="px-4 py-3 text-right whitespace-nowrap">
-                        <button type="button" className="inline-flex cursor-pointer items-center gap-1.5 rounded-input border border-input-line bg-card px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-focus hover:text-primary-2" onClick={() => setAbierto(p)}>
+                        <button type="button" className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-input-line bg-card px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-focus hover:text-primary-2" onClick={() => setAbierto(p)}>
                           <Icon name="receipt" size={15} />
                           Ver constancia
                         </button>

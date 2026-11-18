@@ -52,7 +52,7 @@ export function PagoRetorno({ resultado, idConvocatoria, onRestart }: Props) {
 
   if (!escenario) {
     return (
-      <div role="status" aria-live="polite" className="rounded-card border border-line bg-card p-6 text-center shadow-card sm:p-8">
+      <div role="status" aria-live="polite" className="animate-rise rounded-card border border-line bg-card p-8 text-center shadow-card">
         <span aria-hidden="true" className="mx-auto mb-4 block size-10 animate-spin rounded-full border-4 border-line border-t-primary motion-reduce:animate-none" />
         <h2 className="text-[1.4rem]">Verificando tu pago con Mercado Pago</h2>
         <p className="mx-auto mt-2 max-w-lg text-muted">Esto tarda unos segundos. No cierres esta página.</p>
