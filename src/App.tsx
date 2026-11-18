@@ -22,15 +22,14 @@ import { useHashRoute } from './hooks/useHashRoute';
 import { useMediaQuery } from './hooks/useMediaQuery';
 import { applyLinkProps } from './lib/applyLink';
 import { FORM_URL } from './lib/env';
-import { LAW_LINE } from './content/privacidad';
 import { filterConvocatorias } from './lib/filterConvocatorias';
 import { paginate } from './lib/paginate';
 
 const PAGE_SIZE = 6;
 
-const LAYOUT = 'mt-5 grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)]';
+const LAYOUT = 'mt-6 grid grid-cols-1 items-start gap-6 lg:gap-8 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]';
 const CHIP =
-  'inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full border border-glass-line bg-glass px-3 text-xs font-medium text-onbg hover:bg-glass-line';
+  'inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-glass-line bg-glass px-3.5 text-xs font-medium text-onbg transition-colors duration-200 hover:bg-glass-line';
 
 export default function App() {
   const { status, items, error, refetch } = useConvocatorias();
@@ -89,23 +88,20 @@ export default function App() {
 
   return (
     <>
+      <a
+        href="#contenido"
+        className="skip-link btn btn-primary"
+        onClick={(e) => {
+          e.preventDefault();
+          document.querySelector<HTMLElement>('main:not([hidden])')?.focus();
+        }}
+      >
+        Saltar al contenido
+      </a>
       <Header />
-      <main hidden={route !== 'home'}>
-        <Hero status={status} count={items.length} />
-
-        <section id="convocatorias" className="pt-10 pb-16" aria-labelledby="conv-title">
-          <div className="page-wrap">
-            <h2 id="conv-title" className="mb-5 text-[clamp(1.5rem,3vw,2rem)] text-onbg">
-              Convocatorias
-            </h2>
-            <p className="-mt-3 mb-5 text-sm text-onbg-muted">
-              {LAW_LINE}.{' '}
-              <a className="font-medium text-onbg underline" href="#privacidad">
-                Política de privacidad
-              </a>
-            </p>
-
-            <SearchBar
+      <main tabIndex={-1} hidden={route !== 'home'}>
+        <Hero status={status} count={items.length}>
+          <SearchBar
               query={query}
               onQuery={setQuery}
               estado={estado}
@@ -115,6 +111,14 @@ export default function App() {
               loading={status === 'loading'}
               disabled={status === 'error' || status === 'empty'}
             />
+        </Hero>
+
+        <section id="convocatorias" className="pt-6 pb-20" aria-labelledby="conv-title">
+          <div className="page-wrap">
+            <h2 id="conv-title" className="text-[clamp(1.5rem,3vw,2rem)] text-onbg">
+              Convocatorias abiertas
+            </h2>
+
 
             <p className="sr-only" aria-live="polite">
               {liveMessage}
@@ -166,7 +170,7 @@ export default function App() {
 
             {status === 'success' && (
               <>
-                <div className="mt-5 flex flex-wrap items-center gap-2">
+                <div className="mt-6 flex flex-wrap items-center gap-2">
                   <p id="conv-count" className="mr-2 scroll-mt-24 text-sm font-medium text-onbg">
                     {filtered.length} de {items.length} convocatoria{items.length === 1 ? '' : 's'}
                   </p>
@@ -205,10 +209,11 @@ export default function App() {
                 ) : (
                   <div className={LAYOUT.replace('mt-5', 'mt-3')}>
                     <div className="min-w-0">
-                    <ul className="grid list-none gap-3 p-0" aria-label="Listado de convocatorias">
-                      {pagina.items.map((c) => (
+                    <ul className="grid grid-cols-[minmax(0,1fr)] list-none gap-3 p-0" aria-label="Listado de convocatorias">
+                      {pagina.items.map((c, i) => (
                         <OfferListItem
                           key={c.key}
+                          index={i}
                           convocatoria={c}
                           query={debouncedQuery}
                           selected={selected?.key === c.key}
@@ -225,9 +230,9 @@ export default function App() {
                     {isDesktop && selected && (
                       <aside
                         aria-label="Detalle de la convocatoria"
-                        className="sticky top-20 rounded-card border border-line bg-card shadow-card"
+                        className="sticky top-24 rounded-card border border-line bg-card shadow-card"
                       >
-                        <div className="max-h-[calc(100vh-7rem)] overflow-y-auto p-6">
+                        <div className="max-h-[calc(100vh-8rem)] overflow-y-auto p-7">
                           <OfferDetail key={selected.key} convocatoria={selected} formUrl={FORM_URL} />
                         </div>
                       </aside>
@@ -242,32 +247,32 @@ export default function App() {
         <HowItWorks />
       </main>
       {route === 'privacidad' && (
-        <main>
+        <main tabIndex={-1}>
           <PrivacyPolicy />
         </main>
       )}
       {route === 'postular' && (
-        <main>
+        <main tabIndex={-1}>
           <ApplyForm items={items} status={status} onRetry={() => void refetch()} />
         </main>
       )}
       {route === 'publicar' && (
-        <main>
+        <main tabIndex={-1}>
           <PublishFlow />
         </main>
       )}
       {route === 'empresa' && (
-        <main>
+        <main tabIndex={-1}>
           <EmpresaPanel />
         </main>
       )}
       {route === 'terminos' && (
-        <main>
+        <main tabIndex={-1}>
           <TermsPage />
         </main>
       )}
       {route === 'derechos' && (
-        <main>
+        <main tabIndex={-1}>
           <ArcoSection />
         </main>
       )}

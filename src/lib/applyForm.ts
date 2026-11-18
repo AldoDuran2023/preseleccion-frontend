@@ -3,7 +3,7 @@ const MAX_CV_BYTES = MAX_CV_MB * 1024 * 1024;
 
 export interface ApplyValues {
   convocatoria: string;
-  /** ID de la convocatoria (CONV-…). Solo se envía si el puesto es único; si no, el flujo rechaza la ambigüedad. */
+  /** ID de la convocatoria (CONV-…). Se envía siempre que se elige una: el flujo rechaza el solo nombre si hay avisos con el mismo puesto. */
   idConvocatoria?: string;
   dni: string;
   nombre: string;

@@ -1,10 +1,10 @@
 import { POLICY_VERSION } from '../lib/env';
 
-const LINK = 'inline-flex min-h-11 items-center px-2 font-medium text-onbg underline';
+const LINK = 'inline-flex min-h-11 items-center rounded-full px-3 font-medium text-onbg-muted no-underline transition-colors duration-200 hover:bg-glass hover:text-onbg';
 
 export function Footer() {
   return (
-    <footer className="border-t border-line bg-footer py-7 text-center text-sm text-onbg">
+    <footer className="border-t border-line bg-footer py-10 text-center text-sm text-onbg">
       <div className="page-wrap">
         <p>
           <strong>Escuadrón Alfa Lobo</strong> · Universidad Nacional Santiago Antúnez de Mayolo (UNASAM)

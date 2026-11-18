@@ -23,7 +23,7 @@ const COPY: Record<Escenario, { titulo: string; texto: (c: string) => string; ic
   approved: {
     titulo: 'Pago aprobado: tu convocatoria está activa',
     texto: (c) => `Ya se publica en el sitio. Enviamos la confirmación a ${c}; el comprobante electrónico llegará a ese correo cuando lo emita el outsourcing contable.`,
-    icono: 'shield',
+    icono: 'check',
     tono: 'ok',
   },
   pending: {
@@ -73,16 +73,18 @@ export function PaymentResult({ escenario, cobro, puesto, correo, onRetry, onRes
   ];
 
   return (
-    <div role="status" className="rounded-card border border-line bg-card p-6 shadow-card sm:p-8">
-      <div className="text-center">
-        <span className={`mx-auto mb-4 grid size-14 place-items-center rounded-full ${PILL[c.tono]}`}>
-          <Icon name={c.icono} size={28} />
-        </span>
-        <h2 className="text-[1.4rem]">{c.titulo}</h2>
-        <p className="mx-auto mt-2 max-w-lg text-muted">{texto}</p>
+    <div role="status" className="animate-rise rounded-card border border-line bg-card p-6 shadow-card sm:p-8">
+      <div className="mx-auto max-w-lg">
+        <div className="flex items-center gap-4">
+          <span className={`grid size-12 flex-none place-items-center rounded-input ${PILL[c.tono]}`}>
+            <Icon name={c.icono} size={26} />
+          </span>
+          <h2 className="text-[1.3rem] leading-tight text-balance">{c.titulo}</h2>
+        </div>
+        <p className="mt-3 text-muted">{texto}</p>
       </div>
 
-      <dl className="mx-auto mt-6 grid max-w-lg gap-2 rounded-input border border-line p-4 text-sm">
+      <dl className="mx-auto mt-6 grid max-w-lg gap-2.5 rounded-input bg-glass p-4 text-sm">
         {[
           ['Convocatoria', puesto],
           ['Referencia (external_reference)', cobro.externalReference],
@@ -102,7 +104,7 @@ export function PaymentResult({ escenario, cobro, puesto, correo, onRetry, onRes
       </dl>
 
       {aceptado && (
-        <p className="mx-auto mt-3 max-w-lg text-center text-xs text-muted">
+        <p className="mx-auto mt-3 max-w-lg text-xs text-muted">
           Aceptaste los{' '}
           <a className="underline" href="#terminos" target="_blank" rel="noopener noreferrer">
             Términos y condiciones<span className="sr-only"> (se abre en una pestaña nueva)</span>
@@ -118,7 +120,7 @@ export function PaymentResult({ escenario, cobro, puesto, correo, onRetry, onRes
               aria-hidden="true"
               className={`mt-0.5 grid size-5 flex-none place-items-center rounded-full text-xs font-bold ${s.hecho ? 'bg-ok text-ok-ink' : 'border border-input-line'}`}
             >
-              {s.hecho ? '✓' : ''}
+              {s.hecho ? <Icon name="check" size={13} /> : ''}
             </span>
             <span>
               {s.texto}
@@ -128,10 +130,11 @@ export function PaymentResult({ escenario, cobro, puesto, correo, onRetry, onRes
         ))}
       </ol>
 
-      <div className="mt-7 flex flex-wrap justify-center gap-3">
+      <div className="mx-auto mt-7 flex max-w-lg flex-wrap gap-3">
         {ok || escenario === 'pending' ? (
           <a className="btn btn-primary" href={real ? '#empresa' : '#convocatorias'}>
             {real ? 'Ver mi panel' : 'Ver convocatorias'}
+            <Icon name="arrowRight" size={18} />
           </a>
         ) : (
           <button type="button" className="btn btn-primary" onClick={onRetry}>

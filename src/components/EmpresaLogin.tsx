@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { CLAVE_MIN, EMPRESAS_DEMO, crearCuenta, iniciarSesion } from '../lib/panelApi';
 import type { SesionEmpresa } from '../types/panel';
+import { Icon } from './Icons';
+import { PageHeader } from './PageHeader';
 
 const LABEL = 'mb-1 block text-sm font-medium text-title';
 type Modo = 'entrar' | 'crear';
@@ -46,7 +48,7 @@ export function EmpresaLogin({ onLogin, aviso }: { onLogin: (s: SesionEmpresa) =
       aria-selected={modo === m}
       aria-controls="acceso-panel"
       onClick={() => cambiar(m)}
-      className={`min-h-11 flex-1 cursor-pointer border-b-2 px-3 text-sm font-semibold ${modo === m ? 'border-accent text-title' : 'border-transparent text-muted hover:text-title'}`}
+      className={`min-h-11 flex-1 cursor-pointer rounded-full px-4 text-sm font-semibold transition-colors duration-200 ${modo === m ? 'bg-card text-title shadow-card' : 'text-muted hover:text-title'}`}
     >
       {texto}
     </button>
@@ -69,28 +71,20 @@ export function EmpresaLogin({ onLogin, aviso }: { onLogin: (s: SesionEmpresa) =
         aria-describedby={error ? 'acceso-error' : undefined}
       />
       <button type="button" className="btn btn-ghost flex-none" aria-pressed={mostrar} onClick={() => setMostrar((v) => !v)}>
+        <Icon name="eye" size={17} />
         {mostrar ? 'Ocultar' : 'Mostrar'}
       </button>
     </div>
   );
 
   return (
-    <section id="empresa" aria-labelledby="acceso-title" className="pt-10 pb-20">
+    <section id="empresa" aria-labelledby="acceso-title" className="pt-6 pb-14">
       <div className="page-wrap max-w-xl">
-        <a href="#top" className="mb-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-onbg underline">
-          <span aria-hidden="true">←</span> Volver al inicio
-        </a>
-        <header>
-          <p className="mb-2 text-sm font-semibold tracking-wide text-accent uppercase">Para empresas</p>
-          <h1 id="acceso-title" className="text-[clamp(1.8rem,4vw,2.4rem)] text-onbg">
-            {modo === 'entrar' ? 'Accede a tu panel' : 'Crea la cuenta de tu empresa'}
-          </h1>
-          <p className="mt-2 text-onbg-muted">
-            {modo === 'entrar'
-              ? 'Revisa tus convocatorias y a los postulantes que recibieron, y publica nuevas sin volver a escribir los datos de tu empresa.'
-              : 'Registra tu empresa una sola vez. Después publicas convocatorias y revisas a tus postulantes desde tu panel.'}
-          </p>
-        </header>
+        <PageHeader icon="building" title={modo === 'entrar' ? 'Accede a tu panel' : 'Crea la cuenta de tu empresa'} titleId="acceso-title">
+          {modo === 'entrar'
+            ? 'Revisa tus convocatorias y a los postulantes que recibieron, y publica nuevas sin volver a escribir los datos de tu empresa.'
+            : 'Registra tu empresa una sola vez. Después publicas convocatorias y revisas a tus postulantes desde tu panel.'}
+        </PageHeader>
 
         {aviso && (
           <p role="status" className="aviso mt-5">
@@ -98,13 +92,13 @@ export function EmpresaLogin({ onLogin, aviso }: { onLogin: (s: SesionEmpresa) =
           </p>
         )}
 
-        <div className="mt-6 rounded-card border border-line bg-card shadow-card">
-          <div role="tablist" aria-label="Acceso de empresas" className="flex border-b border-line">
+        <div className="mt-5 rounded-card border border-line bg-card p-2 shadow-card">
+          <div role="tablist" aria-label="Acceso de empresas" className="flex gap-1 rounded-full bg-glass p-1">
             {tab('entrar', 'Ya tengo cuenta')}
             {tab('crear', 'Crear cuenta')}
           </div>
 
-          <div id="acceso-panel" role="tabpanel" aria-labelledby={`tab-${modo}`} className="p-5 sm:p-7">
+          <div id="acceso-panel" role="tabpanel" aria-labelledby={`tab-${modo}`} className="p-4 sm:p-6">
             {modo === 'entrar' ? (
               <form noValidate onSubmit={onEntrar}>
                 <label htmlFor="acceso-correo" className={LABEL}>
@@ -126,12 +120,13 @@ export function EmpresaLogin({ onLogin, aviso }: { onLogin: (s: SesionEmpresa) =
                 </label>
                 {claveInput('acceso-clave', clave, (e) => setClave(e.target.value), 'current-password')}
                 {errorP}
-                <button type="submit" className="btn btn-primary mt-5 w-full sm:w-auto" disabled={cargando}>
+                <button type="submit" className="btn btn-primary mt-5 min-h-12 w-full sm:w-auto" disabled={cargando}>
                   {cargando ? 'Entrando…' : 'Entrar'}
+                  {!cargando && <Icon name="arrowRight" size={18} />}
                 </button>
                 <p className="mt-4 text-sm text-muted">
                   ¿Aún no tienes cuenta?{' '}
-                  <button type="button" className="cursor-pointer font-semibold text-accent underline" onClick={() => cambiar('crear')}>
+                  <button type="button" className="cursor-pointer font-semibold text-primary-2 underline" onClick={() => cambiar('crear')}>
                     Créala aquí
                   </button>
                 </p>
@@ -179,8 +174,9 @@ export function EmpresaLogin({ onLogin, aviso }: { onLogin: (s: SesionEmpresa) =
                   <p className="mt-1 text-xs text-muted">Mínimo {CLAVE_MIN} caracteres.</p>
                 </div>
                 {errorP}
-                <button type="submit" className="btn btn-primary w-full sm:w-auto" disabled={cargando}>
+                <button type="submit" className="btn btn-primary min-h-12 w-full sm:w-auto" disabled={cargando}>
                   {cargando ? 'Creando cuenta…' : 'Crear cuenta y entrar'}
+                  {!cargando && <Icon name="arrowRight" size={18} />}
                 </button>
               </form>
             )}

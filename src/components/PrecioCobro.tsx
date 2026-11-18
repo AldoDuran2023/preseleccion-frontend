@@ -1,5 +1,6 @@
 import { PUBLICACION_DIAS, REEMBOLSO_DIAS } from '../content/terminosPago';
 import { useMediaQuery } from '../hooks/useMediaQuery';
+import { Icon } from './Icons';
 import { IGV, VIGENCIA_HORAS, calcularImporte, soles } from '../lib/pago';
 
 /** Qué compra la empresa con el pago; coincide con la sección «Qué incluye el servicio» de los términos. */
@@ -35,9 +36,7 @@ function Detalle() {
       <ul className="mt-2 grid gap-1.5 text-sm text-ink">
         {INCLUYE.map((t) => (
           <li key={t} className="flex gap-2">
-            <span aria-hidden="true" className="flex-none font-bold text-ok-ink">
-              ✓
-            </span>
+            <Icon name="check" size={16} className="mt-0.5 flex-none text-ok-ink" />
             <span>{t}</span>
           </li>
         ))}
@@ -62,11 +61,11 @@ export function PrecioCobro() {
 
   if (desktop) {
     return (
-      <aside aria-labelledby="precio-title" className="sticky top-20 rounded-card border border-line bg-card p-5 shadow-card">
+      <aside aria-labelledby="precio-title" className="sticky top-20 animate-rise rounded-card border border-line bg-card p-6 shadow-card">
         <h2 id="precio-title" className="text-sm font-semibold text-muted">
           Precio por convocatoria
         </h2>
-        <p className="mt-1 text-4xl leading-none font-bold tracking-tight text-title">{soles(total)}</p>
+        <p className="mono mt-1 text-4xl leading-none font-semibold tracking-tight text-title">{soles(total)}</p>
         <p className="mt-1.5 mb-4 text-sm font-medium text-ink">IGV incluido · pago único</p>
         <Detalle />
       </aside>
@@ -80,7 +79,7 @@ export function PrecioCobro() {
           <span className="text-xl font-bold text-title">{soles(total)}</span> <span className="text-sm text-ink">IGV incluido · pago único</span>
         </span>
         <span className="flex-none text-sm font-semibold text-primary-2">
-          Qué incluye <span aria-hidden="true" className="inline-block transition-transform group-open:rotate-180 motion-reduce:transition-none">▾</span>
+          Qué incluye <Icon name="chevronDown" size={16} className="inline-block align-middle transition-transform group-open:rotate-180 motion-reduce:transition-none" />
         </span>
       </summary>
       <div className="border-t border-line px-4 py-4">

@@ -5,87 +5,96 @@
 
 /* Tokens: las variables cambian con el tema, así que las utilidades no necesitan dark: */
 :root {
-  --bg-solid: #f6f7f9;
+  --bg-solid: #f7f8fb;
   --bg-image: none;
-  --onbg: #0f172a;
-  --onbg-muted: #475569;
-  --glass: #eef1f6;
-  --glass-line: #d5dbe5;
-  --accent: #1d4ed8;
+  --onbg: #0f1222;
+  --onbg-muted: #4a5068;
+  --glass: #eceefa;
+  --glass-line: #d9dcf0;
+  --accent: #4338ca;
   --footer-bg: #ffffff;
-  --step-bg: #1d4ed8;
+  --step-bg: #4f46e5;
   --step-ink: #ffffff;
-  --hero-btn-bg: linear-gradient(#1d4ed8, #1d4ed8);
+  --hero-btn-bg: linear-gradient(#4f46e5, #4f46e5);
   --hero-btn-ink: #ffffff;
-  --outline-line: #c3cbd8;
+  --outline-line: #c9cde6;
   --card: #ffffff;
-  --line: #e2e6ee;
-  --shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 4px 14px rgba(15, 23, 42, 0.05);
-  --title: #0f172a;
-  --ink: #1e293b;
-  --muted: #526071;
-  --input-line: #c3cbd8;
-  --focus: #1d4ed8;
-  --ring: rgba(29, 78, 216, 0.16);
-  --primary: #1d4ed8;
-  --primary-2: #1d4ed8;
-  --btn-from: #1d4ed8;
-  --btn-to: #1d4ed8;
+  --line: #e3e5f1;
+  --shadow: 0 1px 2px rgba(15, 18, 34, 0.04), 0 8px 24px -12px rgba(15, 18, 34, 0.12);
+  --title: #0f1222;
+  --ink: #1d2136;
+  --muted: #566078;
+  --input-line: #c4c8de;
+  --focus: #4f46e5;
+  --ring: rgba(79, 70, 229, 0.22);
+  --primary: #4f46e5;
+  --primary-2: #4338ca;
+  --on-primary: #ffffff;
+  --btn-from: #4f46e5;
+  --btn-to: #4f46e5;
   --danger: #c62828;
-  --notice-bg: #f1f5fd;
-  --notice-line: #1d4ed8;
-  --badge-bg: #eaf0fd;
-  --badge-ink: #173fb0;
-  --ok-bg: #e3f4ea;
+  --notice-bg: #f3f4ff;
+  --notice-line: #4f46e5;
+  --badge-bg: #eceefd;
+  --badge-ink: #3730a3;
+  --ok-bg: #e2f5ea;
   --ok-ink: #17623a;
-  --header-bg: rgba(255, 255, 255, 0.96);
+  --header-bg: rgba(247, 248, 251, 0.88);
   --shimmer: rgba(255, 255, 255, 0.7);
-  --skeleton: #e8ecf3;
+  --skeleton: #eaecf6;
   color-scheme: light;
 }
 
 [data-theme='dark'] {
-  --bg-solid: #0e1217;
+  --bg-solid: #0e1017;
   --bg-image: none;
-  --onbg: #eef1f6;
-  --onbg-muted: #a6b0c0;
-  --glass: #1a212b;
-  --glass-line: #2c3644;
-  --accent: #7ea4ff;
-  --footer-bg: #0b0f14;
-  --step-bg: #7ea4ff;
-  --step-ink: #0b1020;
-  --hero-btn-bg: linear-gradient(#5b8bff, #5b8bff);
-  --hero-btn-ink: #0b1020;
-  --outline-line: #3a4658;
-  --card: #151b23;
-  --line: #262f3b;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 14px rgba(0, 0, 0, 0.3);
-  --title: #f1f4f9;
-  --ink: #dde3ed;
-  --muted: #9aa5b7;
-  --input-line: #364152;
-  --focus: #7ea4ff;
-  --ring: rgba(126, 164, 255, 0.25);
-  --primary: #5b8bff;
-  --primary-2: #7ea4ff;
-  --btn-from: #5b8bff;
-  --btn-to: #5b8bff;
+  --onbg: #eef0f8;
+  --onbg-muted: #a5abc0;
+  --glass: #1a1d29;
+  --glass-line: #2a2e3d;
+  --accent: #9a9aff;
+  --footer-bg: #0b0d13;
+  --step-bg: #8c8cff;
+  --step-ink: #0e0f2a;
+  --hero-btn-bg: linear-gradient(#8c8cff, #8c8cff);
+  --hero-btn-ink: #0e0f2a;
+  --outline-line: #3a3f54;
+  --card: #151823;
+  --line: #262a38;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px -14px rgba(0, 0, 0, 0.6);
+  --title: #f3f4fb;
+  --ink: #dde0ee;
+  --muted: #9ba2b8;
+  --input-line: #394058;
+  --focus: #9a9aff;
+  --ring: rgba(154, 154, 255, 0.28);
+  --primary: #8c8cff;
+  --primary-2: #a9a9ff;
+  --on-primary: #0e0f2a;
+  --btn-from: #8c8cff;
+  --btn-to: #8c8cff;
   --danger: #f28b8b;
-  --notice-bg: #151f31;
-  --notice-line: #5b8bff;
-  --badge-bg: #1b2842;
-  --badge-ink: #b9ceff;
+  --notice-bg: #171a2a;
+  --notice-line: #8c8cff;
+  --badge-bg: #1f2340;
+  --badge-ink: #c9c9ff;
   --ok-bg: #12301f;
   --ok-ink: #7bdca2;
-  --header-bg: rgba(14, 18, 23, 0.96);
+  --header-bg: rgba(14, 16, 23, 0.86);
   --shimmer: rgba(255, 255, 255, 0.06);
-  --skeleton: #1b222c;
+  --skeleton: #1c1f2c;
   color-scheme: dark;
 }
 
 @theme inline {
-  --font-sans: 'Hanken Grotesk', 'Segoe UI', system-ui, sans-serif;
+  --font-sans: 'Onest', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --color-on-primary: var(--on-primary);
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-rise: rise 520ms var(--ease-out) both;
   --color-page: var(--bg-solid);
   --color-glass: var(--glass);
   --color-glass-line: var(--glass-line);
@@ -117,12 +126,19 @@
   --color-skeleton: var(--skeleton);
   --color-shimmer: var(--shimmer);
   --shadow-card: var(--shadow);
-  --radius-card: 10px;
-  --radius-input: 8px;
+  --radius-card: 18px;
+  --radius-input: 12px;
   --animate-shimmer: shimmer 1.4s infinite;
   --animate-sheet: sheet-up 240ms ease-out;
   --animate-fade: fade-in 180ms ease-out;
   --animate-scan: scan 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
 }
 
 @keyframes shimmer {
@@ -160,7 +176,7 @@
     -webkit-text-size-adjust: 100%;
   }
   body {
-    @apply min-h-screen overflow-x-hidden bg-page font-sans text-base text-ink;
+    @apply min-h-screen overflow-x-hidden bg-page font-sans text-base leading-relaxed text-ink;
     -webkit-font-smoothing: antialiased;
     font-feature-settings: 'tnum' 1;
   }
@@ -181,12 +197,33 @@
   h1,
   h2,
   h3 {
-    @apply font-semibold leading-tight text-title;
+    @apply font-semibold leading-tight tracking-[-0.015em] text-title;
+  }
+  /* Cifras, IDs y montos con la fuente de datos */
+  .mono {
+    font-family: var(--font-mono);
+    font-feature-settings: 'zero' 1;
+    letter-spacing: -0.01em;
+  }
+  /* Enlace «saltar al contenido»: visible solo al enfocarlo con el teclado */
+  main:focus {
+    outline: none;
+  }
+  .skip-link {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    z-index: 100;
+    transform: translateY(-200%);
+    transition: transform 160ms var(--ease-out);
+  }
+  .skip-link:focus {
+    transform: none;
   }
   :focus-visible {
     outline: 3px solid var(--focus);
     outline-offset: 2px;
-    border-radius: 6px;
+    border-radius: 8px;
   }
   @media (prefers-reduced-motion: reduce) {
     html {
@@ -223,25 +260,25 @@
     }
   }
   .btn {
-    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-input border border-transparent px-5 py-2.5 text-[0.95rem] font-semibold no-underline transition duration-150 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-transparent px-5 py-2.5 text-[0.95rem] font-semibold no-underline transition-[background-color,border-color,color,transform,box-shadow] duration-200 ease-out hover:-translate-y-px active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0;
   }
   .btn-primary {
-    @apply bg-primary text-white hover:bg-[color-mix(in_oklab,var(--primary)_88%,black)] active:translate-y-px;
+    @apply bg-primary text-on-primary shadow-[0_6px_16px_-8px_var(--primary)] hover:bg-[color-mix(in_oklab,var(--primary)_88%,black)];
   }
   .btn-ghost {
     @apply border-input-line bg-card text-ink hover:enabled:border-focus hover:enabled:text-primary-2;
   }
   .btn-light {
-    @apply bg-[image:var(--hero-btn-bg)] text-[color:var(--hero-btn-ink)] hover:brightness-90 active:translate-y-px;
+    @apply bg-[image:var(--hero-btn-bg)] text-[color:var(--hero-btn-ink)] shadow-[0_6px_16px_-8px_var(--primary)] hover:brightness-90;
   }
   .btn-outline {
     @apply border-[color:var(--outline-line)] bg-card text-onbg hover:border-focus hover:text-primary-2;
   }
   .aviso {
-    @apply rounded-input border border-line bg-notice px-5 py-4 text-[0.92rem] text-ink;
+    @apply rounded-input border border-notice-line/25 bg-notice px-5 py-4 text-[0.92rem] text-ink;
   }
   .field {
-    @apply min-h-11 w-full rounded-input border border-input-line bg-card px-3.5 py-2.5 text-[0.95rem] text-ink transition duration-150 focus:border-focus focus:shadow-[0_0_0_4px_var(--ring)] focus:outline-none disabled:opacity-60;
+    @apply min-h-11 w-full rounded-input border border-input-line bg-card px-4 py-2.5 text-[0.95rem] text-ink transition duration-200 hover:border-focus/60 focus:border-focus focus:shadow-[0_0_0_4px_var(--ring)] focus:outline-none disabled:opacity-60;
   }
 }
 

@@ -28,6 +28,8 @@ import { obtenerSesion, perfilFacturacion } from '../lib/panelApi';
 import type { SesionEmpresa } from '../types/panel';
 import { PERFILES_REFERENCIA } from '../content/perfilesReferencia';
 import { ConfirmDialog } from './ConfirmDialog';
+import { Icon } from './Icons';
+import { PageHeader } from './PageHeader';
 
 type Step = 'datos' | 'resumen' | 'checkout' | 'resultado' | 'retorno';
 
@@ -173,36 +175,29 @@ export function PublishFlow() {
   const idx = STEPS.findIndex((s) => s.id === (step === 'retorno' ? 'resultado' : step));
 
   return (
-    <section id="publicar" aria-labelledby="pub-title" className="pt-10 pb-20">
+    <section id="publicar" aria-labelledby="pub-title" className="pt-6 pb-14">
       <div className="page-wrap max-w-5xl">
-        <a href="#top" className="mb-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-onbg underline">
-          <span aria-hidden="true">←</span> Volver al inicio
-        </a>
-        <header>
-          <p className="mb-1 text-sm font-semibold tracking-wide text-accent uppercase">Para empresas</p>
-          <h1 id="pub-title" className="text-[clamp(1.6rem,3.5vw,2.1rem)] text-onbg">
-            Publica tu convocatoria
-          </h1>
-          <p className="mt-1.5 text-onbg-muted">Pagas una sola vez y se activa en cuanto Mercado Pago confirma el pago.</p>
-        </header>
+        <PageHeader icon="send" title="Publica tu convocatoria" titleId="pub-title" backHref={sesion ? '#empresa' : '#top'} backLabel={sesion ? 'Volver a mi panel' : 'Volver al inicio'}>
+          Pagas una sola vez y se activa en cuanto Mercado Pago confirma el pago.
+        </PageHeader>
 
         <ol className="mt-5 flex items-center gap-2 text-sm" aria-label="Pasos">
           {STEPS.map((s, i) => (
-            <li key={s.id} aria-current={i === idx ? 'step' : undefined} className={`flex flex-1 items-center gap-2 ${i <= idx ? 'text-onbg' : 'text-onbg-muted'}`}>
+            <li key={s.id} aria-current={i === idx ? 'step' : undefined} className={`flex items-center gap-2 ${i < STEPS.length - 1 ? 'flex-1' : ''} ${i <= idx ? 'text-onbg' : 'text-onbg-muted'}`}>
               <span
-                className={`grid size-7 flex-none place-items-center rounded-full text-xs font-bold ${
-                  i < idx ? 'bg-ok text-ok-ink' : i === idx ? 'bg-primary text-white' : 'border border-input-line'
+                className={`mono grid size-8 flex-none place-items-center rounded-full text-xs font-bold transition-colors duration-300 ${
+                  i < idx ? 'bg-ok text-ok-ink' : i === idx ? 'bg-primary text-on-primary' : 'border border-input-line'
                 }`}
               >
-                {i < idx ? '✓' : i + 1}
+                {i < idx ? <Icon name="check" size={16} /> : i + 1}
               </span>
               <span className={`${i === idx ? 'inline' : 'hidden sm:inline'} font-medium`}>{s.label}</span>
-              {i < STEPS.length - 1 && <span aria-hidden="true" className="h-px flex-1 bg-line" />}
+              {i < STEPS.length - 1 && <span aria-hidden="true" className={`h-0.5 flex-1 rounded-full ${i < idx ? 'bg-ok' : 'bg-line'}`} />}
             </li>
           ))}
         </ol>
 
-        <div className={vista === 'datos' ? 'mt-5 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_330px] lg:gap-6' : 'mt-5 max-w-3xl'}>
+        <div className={vista === 'datos' ? 'mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8' : 'mt-5 max-w-3xl'}>
           {vista === 'datos' && (
             <div className="lg:col-start-2 lg:row-start-1">
               <PrecioCobro />
@@ -210,12 +205,13 @@ export function PublishFlow() {
           )}
           {vista === 'gate' && (
             <div className="rounded-card border border-line bg-card p-6 shadow-card sm:p-8">
-              <h2 className="text-lg">Inicia sesión para publicar</h2>
+              <h2 className="flex items-center gap-2.5 text-[1.05rem]"><span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-badge text-primary-2"><Icon name="lock" size={17} /></span>Inicia sesión para publicar</h2>
               <p className="mt-2 text-muted">
                 Para publicar una convocatoria entra con tu empresa. Así no repites tu RUC ni tus datos de facturación, y ves tus convocatorias y postulantes en tu panel.
               </p>
               <a href="#empresa" className="btn btn-primary mt-5">
                 Entrar a mi panel
+                <Icon name="arrowRight" size={18} />
               </a>
             </div>
           )}
@@ -231,8 +227,8 @@ export function PublishFlow() {
           {vista === 'retorno' && retorno && <PagoRetorno resultado={retorno.resultado} idConvocatoria={retorno.id} onRestart={reset} />}
 
           {vista === 'datos' && (
-            <form ref={formRef} noValidate onSubmit={onDatos} className="rounded-card border border-line bg-card p-5 shadow-card sm:p-7 lg:col-start-1 lg:row-start-1">
-              <h2 className="text-lg">Datos de la convocatoria</h2>
+            <form ref={formRef} noValidate onSubmit={onDatos} className="animate-rise rounded-card border border-line bg-card p-5 shadow-card sm:p-7 lg:col-start-1 lg:row-start-1">
+              <h2 className="flex items-center gap-2.5 text-[1.05rem]"><span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-badge text-primary-2"><Icon name="briefcase" size={17} /></span>Datos de la convocatoria</h2>
               <div className="mt-4 grid gap-x-5 gap-y-4 sm:grid-cols-2">
                 <div className="sm:col-span-2">
                   <label htmlFor="pub-perfil" className={LABEL}>
@@ -271,7 +267,7 @@ export function PublishFlow() {
 
               {sesion ? (
                 <div className="mt-8">
-                  <h2 className="text-lg">Datos de facturación</h2>
+                  <h2 className="flex items-center gap-2.5 text-[1.05rem]"><span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-badge text-primary-2"><Icon name="receipt" size={17} /></span>Datos de facturación</h2>
                   <p className="aviso mt-3">
                     Facturaremos a <strong>{values.razonSocial}</strong> · RUC {values.ruc}. El comprobante irá a {values.correoFacturacion}. Estos datos los registraste una sola vez; no hace falta escribirlos de nuevo.{' '}
                     <a className="font-semibold text-primary-2 underline" href="#empresa">
@@ -281,7 +277,7 @@ export function PublishFlow() {
                 </div>
               ) : (
               <>
-              <h2 className="mt-8 text-lg">Datos de facturación</h2>
+              <h2 className="mt-8 flex items-center gap-2.5 text-[1.05rem]"><span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-badge text-primary-2"><Icon name="receipt" size={17} /></span>Datos de facturación</h2>
               <div className="mt-4 grid gap-x-5 gap-y-4 sm:grid-cols-2">
                 <div>
                   <label htmlFor="pub-ruc" className={LABEL}>RUC</label>
@@ -325,15 +321,15 @@ export function PublishFlow() {
                 <p className="text-sm text-muted">
                   Total <strong className="text-base text-title">{soles(importe.total)}</strong> <span className="hidden sm:inline">· IGV incluido</span>
                 </p>
-                <button type="submit" className="btn btn-primary sm:min-w-52">Continuar al pago</button>
+                <button type="submit" className="btn btn-primary min-h-12 sm:min-w-52">Continuar al pago<Icon name="arrowRight" size={18} /></button>
               </div>
             </form>
           )}
 
           {vista === 'resumen' && (
-            <div className="rounded-card border border-line bg-card p-5 shadow-card sm:p-7">
-              <h2 className="text-lg">Resumen del cobro</h2>
-              <dl className="mt-4 grid gap-2 text-sm">
+            <div className="animate-rise rounded-card border border-line bg-card p-5 shadow-card sm:p-7">
+              <h2 className="flex items-center gap-2.5 text-[1.05rem]"><span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-badge text-primary-2"><Icon name="receipt" size={17} /></span>Resumen del cobro</h2>
+              <dl className="mt-4 grid gap-2.5 rounded-input bg-glass p-4 text-sm">
                 <div className="flex justify-between gap-4"><dt className="text-muted">Convocatoria</dt><dd className="text-right font-medium text-title">{values.puesto}</dd></div>
                 <div className="flex justify-between gap-4"><dt className="text-muted">Facturar a</dt><dd className="text-right font-medium text-title">{values.razonSocial} · RUC {values.ruc}</dd></div>
                 <div className="flex justify-between gap-4"><dt className="text-muted">Concepto</dt><dd className="text-right">Publicación de convocatoria</dd></div>
@@ -384,9 +380,10 @@ export function PublishFlow() {
               </div>
               <div className="sticky bottom-0 z-10 -mx-5 mt-6 -mb-5 rounded-b-card border-t border-line bg-card px-5 py-3 sm:-mx-7 sm:-mb-7 sm:px-7">
                 <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
-                  <button type="button" className="btn btn-ghost" onClick={() => go('datos')}>Editar datos</button>
-                  <button type="button" className="btn btn-primary sm:min-w-64" onClick={() => void irAPagar()} disabled={pagando}>
+                  <button type="button" className="btn btn-ghost" onClick={() => go('datos')}><Icon name="arrowLeft" size={17} />Editar datos</button>
+                  <button type="button" className="btn btn-primary min-h-12 sm:min-w-64" onClick={() => void irAPagar()} disabled={pagando}>
                     {pagando ? 'Generando tu cobro…' : `Pagar ${soles(importe.total)} con Mercado Pago`}
+                    {!pagando && <Icon name="lock" size={17} />}
                   </button>
                 </div>
                 {errorPago && (
@@ -433,8 +430,8 @@ export function PublishFlow() {
                 role="radio"
                 aria-checked={escenario === k}
                 onClick={() => setEscenario(k)}
-                className={`min-h-9 cursor-pointer rounded-full border px-3 text-xs font-semibold ${
-                  escenario === k ? 'border-primary bg-primary text-white' : 'border-input-line bg-card text-ink hover:border-focus'
+                className={`min-h-9 cursor-pointer rounded-full border px-3.5 text-xs font-semibold transition-colors ${
+                  escenario === k ? 'border-primary bg-primary text-on-primary' : 'border-input-line bg-card text-ink hover:border-focus'
                 }`}
               >
                 {ESCENARIOS[k].etiqueta}

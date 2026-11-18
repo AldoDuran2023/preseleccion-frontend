@@ -64,4 +64,26 @@ describe('ApplyForm', () => {
     expect((init.body as FormData).get('Convocatoria')).toBe('Diseñador');
     expect((init.body as FormData).get('ID Convocatoria')).toBe('Diseñador');
   });
+
+  it('distingue avisos con el mismo puesto y envía siempre el ID elegido', async () => {
+    const dup = (id: string): Convocatoria => ({ key: id, idConvocatoria: id, puesto: 'Fullstack', empresa: 'Alfa', estado: 'Activa', descripcion: '', obligatorios: [], deseables: [] });
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ status: 'ok', message: 'Registrada' }) });
+    vi.stubGlobal('fetch', fetchMock);
+    window.scrollTo = vi.fn();
+    window.location.hash = '#postular?c=Fullstack&id=CONV-B';
+    const ApplyForm = await load();
+    render(<ApplyForm items={[dup('CONV-A'), dup('CONV-B')]} status="success" onRetry={() => {}} />);
+    const select = screen.getByLabelText('Convocatoria') as HTMLSelectElement;
+    expect(select.value).toBe('CONV-B');
+    fireEvent.change(screen.getByLabelText('Número de DNI'), { target: { value: '12345678' } });
+    fireEvent.change(screen.getByLabelText('Teléfono'), { target: { value: '987654321' } });
+    fireEvent.change(screen.getByLabelText('Nombre completo'), { target: { value: 'Ana Pérez' } });
+    fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'ana@correo.com' } });
+    fireEvent.change(screen.getByLabelText(/Tu CV/), { target: { files: [new File(['%PDF'], 'cv.pdf', { type: 'application/pdf' })] } });
+    fireEvent.click(screen.getByLabelText(/Acepto el tratamiento/));
+    fireEvent.click(screen.getByLabelText(/Autorizo que mi postulación/));
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar postulación' }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1), { timeout: 3000 });
+    expect((fetchMock.mock.calls[0][1].body as FormData).get('ID Convocatoria')).toBe('CONV-B');
+  });
 });

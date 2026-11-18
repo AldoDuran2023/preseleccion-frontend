@@ -10,7 +10,7 @@ interface Props {
 export function StateBox({ variant = 'empty', title, message, actions }: Props) {
   const isError = variant === 'error';
   return (
-    <div className="mt-6 flex flex-col items-center gap-2.5 rounded-card border border-line bg-card px-6 py-10 text-center">
+    <div className="mt-6 flex flex-col items-center gap-2.5 rounded-card border border-dashed border-input-line bg-card px-6 py-12 text-center">
       <div
         aria-hidden="true"
         className={`grid size-13 place-items-center rounded-full text-2xl font-semibold ${
