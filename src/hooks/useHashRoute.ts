@@ -24,8 +24,9 @@ export function useHashRoute(): Route {
 }
 
 /** Enlace al formulario de postulación, con la convocatoria preseleccionada (`#postular?c=<puesto>`). */
-export function applyHash(puesto?: string): string {
-  return puesto ? `#postular?c=${encodeURIComponent(puesto)}` : '#postular';
+export function applyHash(puesto?: string, id?: string): string {
+  if (!puesto) return '#postular';
+  return `#postular?c=${encodeURIComponent(puesto)}${id ? `&id=${encodeURIComponent(id)}` : ''}`;
 }
 
 export type ResultadoRetorno = 'success' | 'pending' | 'failure';
@@ -39,6 +40,12 @@ export function readPagoRetorno(): { resultado: ResultadoRetorno; id: string } |
   const id = q.get('c') ?? '';
   if ((resultado === 'success' || resultado === 'pending' || resultado === 'failure') && /^CONV-[A-Z0-9-]{3,}$/.test(id)) return { resultado, id };
   return null;
+}
+
+/** ID de la convocatoria (CONV-…) del enlace: distingue avisos que comparten nombre de puesto. */
+export function readApplyId(): string {
+  const query = window.location.hash.split('?')[1] ?? '';
+  return new URLSearchParams(query).get('id') ?? '';
 }
 
 export function readApplyPuesto(): string {

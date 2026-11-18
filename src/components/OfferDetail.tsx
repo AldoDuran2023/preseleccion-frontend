@@ -8,7 +8,7 @@ import { RequirementList } from './RequirementList';
 
 const BADGE = 'rounded-full px-3 py-1 text-xs font-semibold';
 
-export function ApplyButton({ puesto, formUrl }: { puesto: string; formUrl: string }) {
+export function ApplyButton({ puesto, formUrl, id }: { puesto: string; formUrl: string; id?: string }) {
   const [open, setOpen] = useState(false);
   if (!formUrl && !APPLY_URL) return <p className="text-sm text-danger">El formulario aún no está configurado.</p>;
   return (
@@ -21,7 +21,7 @@ export function ApplyButton({ puesto, formUrl }: { puesto: string; formUrl: stri
         <PrivacyModal
           puesto={puesto}
           formUrl={formUrl}
-          onContinue={APPLY_URL ? () => (window.location.hash = applyHash(puesto)) : undefined}
+          onContinue={APPLY_URL ? () => (window.location.hash = applyHash(puesto, id)) : undefined}
           onClose={() => setOpen(false)}
         />
       )}
@@ -54,7 +54,7 @@ export function OfferDetail({ convocatoria: c, formUrl, showApply = true, headin
             Empresa: <strong className="font-semibold text-title">{c.empresa}</strong>
           </p>
         )}
-        {showApply && <ApplyButton puesto={c.puesto} formUrl={formUrl} />}
+        {showApply && <ApplyButton puesto={c.puesto} id={c.idConvocatoria} formUrl={formUrl} />}
       </header>
 
       <section>

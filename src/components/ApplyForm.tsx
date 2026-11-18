@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
-import { readApplyPuesto } from '../hooks/useHashRoute';
+import { readApplyId, readApplyPuesto } from '../hooks/useHashRoute';
 import { APPLY_URL, POLICY_VERSION } from '../lib/env';
 import {
   EMPTY_VALUES,
@@ -36,7 +36,8 @@ export function ApplyForm({ items, status, onRetry }: Props) {
     return a.length ? a : items;
   }, [items]);
 
-  const [values, setValues] = useState<ApplyValues>(() => ({ ...EMPTY_VALUES, convocatoria: readApplyPuesto() }));
+  // Se elige por ID (único): dos avisos pueden llamarse igual. Un enlace antiguo solo con el puesto vale si coincide con uno solo.
+  const [values, setValues] = useState<ApplyValues>(() => ({ ...EMPTY_VALUES, convocatoria: readApplyPuesto(), idConvocatoria: readApplyId() }));
   const [touched, setTouched] = useState<Partial<Record<ApplyField, boolean>>>({});
   const [result, setResult] = useState<ApplyResult | null>(null);
   const [sending, setSending] = useState(false);
@@ -44,9 +45,11 @@ export function ApplyForm({ items, status, onRetry }: Props) {
   const formRef = useRef<HTMLFormElement>(null);
 
   // La convocatoria preseleccionada solo vale si sigue disponible.
-  const convocatoria = activas.some((c) => c.puesto === values.convocatoria) ? values.convocatoria : '';
-  const coinciden = activas.filter((c) => c.puesto === convocatoria);
-  const current: ApplyValues = { ...values, convocatoria, idConvocatoria: coinciden.length === 1 ? coinciden[0].idConvocatoria : '' };
+  const porId = values.idConvocatoria ? activas.find((c) => c.idConvocatoria === values.idConvocatoria) : undefined;
+  const porPuesto = !values.idConvocatoria && values.convocatoria ? activas.filter((c) => c.puesto === values.convocatoria) : [];
+  const elegida = porId ?? (porPuesto.length === 1 ? porPuesto[0] : undefined);
+  const current: ApplyValues = { ...values, convocatoria: elegida?.puesto ?? '', idConvocatoria: elegida?.idConvocatoria ?? '' };
+  const convocatoria = current.convocatoria;
   const errors: ApplyErrors = validateApply(current);
   const shown = (f: ApplyField) => (touched[f] ? errors[f] : undefined);
 
@@ -170,14 +173,14 @@ export function ApplyForm({ items, status, onRetry }: Props) {
                   <select
                     className="field"
                     {...field('convocatoria')}
-                    value={convocatoria}
+                    value={current.idConvocatoria}
                     disabled={status === 'loading'}
-                    onChange={(e) => set('convocatoria', e.target.value)}
+                    onChange={(e) => setValues((v) => ({ ...v, idConvocatoria: e.target.value, convocatoria: '' }))}
                   >
                     <option value="">{status === 'loading' ? 'Cargando convocatorias…' : 'Selecciona una convocatoria'}</option>
                     {activas.map((c) => (
-                      <option key={c.key} value={c.puesto}>
-                        {c.empresa ? `${c.puesto} · ${c.empresa}` : c.puesto}
+                      <option key={c.key} value={c.idConvocatoria}>
+                        {[c.puesto, c.empresa, c.idConvocatoria].filter(Boolean).join(' · ')}
                       </option>
                     ))}
                   </select>
