@@ -78,7 +78,7 @@ export function EmpresaLogin({ onLogin, aviso }: { onLogin: (s: SesionEmpresa) =
   );
 
   return (
-    <section id="empresa" aria-labelledby="acceso-title" className="pt-8 pb-24">
+    <section id="empresa" aria-labelledby="acceso-title" className="pt-6 pb-14">
       <div className="page-wrap max-w-xl">
         <PageHeader icon="building" title={modo === 'entrar' ? 'Accede a tu panel' : 'Crea la cuenta de tu empresa'} titleId="acceso-title">
           {modo === 'entrar'
@@ -92,7 +92,7 @@ export function EmpresaLogin({ onLogin, aviso }: { onLogin: (s: SesionEmpresa) =
           </p>
         )}
 
-        <div className="mt-8 rounded-card border border-line bg-card p-2 shadow-card">
+        <div className="mt-5 rounded-card border border-line bg-card p-2 shadow-card">
           <div role="tablist" aria-label="Acceso de empresas" className="flex gap-1 rounded-full bg-glass p-1">
             {tab('entrar', 'Ya tengo cuenta')}
             {tab('crear', 'Crear cuenta')}
@@ -120,7 +120,7 @@ export function EmpresaLogin({ onLogin, aviso }: { onLogin: (s: SesionEmpresa) =
                 </label>
                 {claveInput('acceso-clave', clave, (e) => setClave(e.target.value), 'current-password')}
                 {errorP}
-                <button type="submit" className="btn btn-primary mt-6 min-h-12 w-full sm:w-auto" disabled={cargando}>
+                <button type="submit" className="btn btn-primary mt-5 min-h-12 w-full sm:w-auto" disabled={cargando}>
                   {cargando ? 'Entrando…' : 'Entrar'}
                   {!cargando && <Icon name="arrowRight" size={18} />}
                 </button>

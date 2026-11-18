@@ -73,7 +73,7 @@ export function PrivacyPolicy() {
   );
 
   return (
-    <section id="privacidad" aria-labelledby="priv-title" className="pt-8 pb-24">
+    <section id="privacidad" aria-labelledby="priv-title" className="pt-6 pb-14">
       <div className="page-wrap">
         <div className="max-w-3xl">
           <PageHeader icon="shield" title="Política de privacidad" titleId="priv-title" chips={[`Versión ${POLICY_VERSION}`, `Actualizada el ${formatDate(LAST_UPDATED)}`, 'Ley N.° 29733']}>

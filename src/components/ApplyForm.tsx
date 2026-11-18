@@ -107,7 +107,7 @@ export function ApplyForm({ items, status, onRetry }: Props) {
   if (result && result.status !== 'error') {
     const ok = result.status === 'ok';
     return (
-      <section aria-labelledby="apply-result" className="pt-8 pb-24">
+      <section aria-labelledby="apply-result" className="pt-6 pb-10">
         <div className="page-wrap max-w-2xl">
           <div role="status" className="animate-rise rounded-card border border-line bg-card p-10 text-center shadow-card">
             <span className={`mx-auto mb-4 grid size-14 place-items-center rounded-full ${ok ? 'bg-ok text-ok-ink' : 'bg-badge text-primary-2'}`}>
@@ -130,8 +130,8 @@ export function ApplyForm({ items, status, onRetry }: Props) {
   const noOffers = status === 'empty' || status === 'error';
 
   return (
-    <section id="postular" aria-labelledby="apply-title" className="pt-8 pb-24">
-      <div className="page-wrap max-w-3xl">
+    <section id="postular" aria-labelledby="apply-title" className="pt-6 pb-10">
+      <div className="page-wrap max-w-5xl">
         <PageHeader icon="send" title="Completa tu postulación" titleId="apply-title">
           Son unos minutos. Todos los campos son obligatorios.
         </PageHeader>
@@ -150,197 +150,201 @@ export function ApplyForm({ items, status, onRetry }: Props) {
             }
           />
         ) : (
-          <form ref={formRef} noValidate onSubmit={onSubmit} aria-busy={sending} hidden={sending} className="mt-8 rounded-card border border-line bg-card p-5 shadow-card sm:p-8">
+          <form ref={formRef} noValidate onSubmit={onSubmit} aria-busy={sending} hidden={sending} className="mt-5 rounded-card border border-line bg-card p-5 shadow-card sm:p-7">
             {result?.status === 'error' && (
               <p role="alert" className="mb-5 rounded-input border border-danger bg-notice px-4 py-3 text-sm text-ink">
                 <strong className="text-danger">No se envió tu postulación.</strong> {result.message}
               </p>
             )}
 
-            <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2">
-              <h2 className="mb-1 flex items-center gap-2.5 text-[1.05rem] text-title sm:col-span-2">
-                <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-badge text-primary-2"><Icon name="briefcase" size={17} /></span>
-                Convocatoria
-              </h2>
-              <div className="sm:col-span-2">
-                <label htmlFor="apply-convocatoria" className={LABEL}>
+            <div className="grid gap-x-10 gap-y-6 lg:grid-cols-2">
+              <div className="grid content-start gap-x-4 gap-y-3.5 sm:grid-cols-2">
+                <div className="sm:col-span-2">
+                  <h2 className="mb-3 flex items-center gap-2.5 text-[1.02rem] text-title">
+                  <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-badge text-primary-2"><Icon name="briefcase" size={17} /></span>
                   Convocatoria
-                </label>
-                <select
-                  className="field"
-                  {...field('convocatoria')}
-                  value={convocatoria}
-                  disabled={status === 'loading'}
-                  onChange={(e) => set('convocatoria', e.target.value)}
-                >
-                  <option value="">{status === 'loading' ? 'Cargando convocatorias…' : 'Selecciona una convocatoria'}</option>
-                  {activas.map((c) => (
-                    <option key={c.key} value={c.puesto}>
-                      {c.empresa ? `${c.puesto} · ${c.empresa}` : c.puesto}
-                    </option>
-                  ))}
-                </select>
-                {error('convocatoria')}
-              </div>
+                </h2>
+                  <label htmlFor="apply-convocatoria" className="sr-only">
+                    Convocatoria
+                  </label>
+                  <select
+                    className="field"
+                    {...field('convocatoria')}
+                    value={convocatoria}
+                    disabled={status === 'loading'}
+                    onChange={(e) => set('convocatoria', e.target.value)}
+                  >
+                    <option value="">{status === 'loading' ? 'Cargando convocatorias…' : 'Selecciona una convocatoria'}</option>
+                    {activas.map((c) => (
+                      <option key={c.key} value={c.puesto}>
+                        {c.empresa ? `${c.puesto} · ${c.empresa}` : c.puesto}
+                      </option>
+                    ))}
+                  </select>
+                  {error('convocatoria')}
+                </div>
 
-              <h2 className="mb-1 mt-4 border-t border-line pt-6 flex items-center gap-2.5 text-[1.05rem] text-title sm:col-span-2">
-                <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-badge text-primary-2"><Icon name="user" size={17} /></span>
-                Tus datos
-              </h2>
-              <div>
-                <label htmlFor="apply-dni" className={LABEL}>
-                  Número de DNI
-                </label>
-                <input
-                  className="field"
-                  {...field('dni')}
-                  value={values.dni}
-                  onChange={(e) => set('dni', e.target.value.replace(/\D/g, '').slice(0, 8))}
-                  inputMode="numeric"
-                  autoComplete="off"
-                  maxLength={8}
-                  placeholder="8 dígitos"
-                />
-                {error('dni')}
-              </div>
-
-              <div>
-                <label htmlFor="apply-telefono" className={LABEL}>
-                  Teléfono
-                </label>
-                <input
-                  className="field"
-                  {...field('telefono')}
-                  value={values.telefono}
-                  onChange={(e) => set('telefono', e.target.value)}
-                  type="tel"
-                  inputMode="tel"
-                  autoComplete="tel"
-                  placeholder="987654321"
-                />
-                {error('telefono')}
-              </div>
-
-              <div>
-                <label htmlFor="apply-nombre" className={LABEL}>
-                  Nombre completo
-                </label>
-                <input
-                  className="field"
-                  {...field('nombre')}
-                  value={values.nombre}
-                  onChange={(e) => set('nombre', e.target.value)}
-                  autoComplete="name"
-                  placeholder="Como figura en tu DNI"
-                />
-                {error('nombre')}
-              </div>
-
-              <div>
-                <label htmlFor="apply-correo" className={LABEL}>
-                  Correo electrónico
-                </label>
-                <input
-                  className="field"
-                  {...field('correo')}
-                  value={values.correo}
-                  onChange={(e) => set('correo', e.target.value)}
-                  type="email"
-                  autoComplete="email"
-                  placeholder="nombre@correo.com"
-                />
-                {error('correo')}
-              </div>
-
-              <h2 className="mb-1 mt-4 border-t border-line pt-6 flex items-center gap-2.5 text-[1.05rem] text-title sm:col-span-2">
-                <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-badge text-primary-2"><Icon name="file" size={17} /></span>
-                Tu CV
-              </h2>
-              <div className="sm:col-span-2">
-                <label htmlFor="apply-cv" className={LABEL}>
-                  Tu CV (PDF, máximo {MAX_CV_MB} MB)
-                </label>
-                <input
-                  {...field('cv')}
-                  type="file"
-                  accept="application/pdf,.pdf"
-                  onChange={onFile}
-                  className="field cursor-pointer border-dashed py-2 file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-primary file:px-4 file:py-1.5 file:text-sm file:font-semibold file:text-on-primary"
-                />
-                {values.cv && !errors.cv && (
-                  <p className="mt-1 text-sm text-muted">
-                    {values.cv.name} · {formatSize(values.cv.size)}
-                  </p>
-                )}
-                {error('cv')}
-              </div>
-
-              {/* Campo trampa anti-spam: oculto para personas y lectores de pantalla. */}
-              <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-                <label>
-                  No rellenar
-                  <input tabIndex={-1} autoComplete="off" value={values.website} onChange={(e) => set('website', e.target.value)} />
-                </label>
-              </div>
-
-              <h2 className="mb-1 mt-4 border-t border-line pt-6 flex items-center gap-2.5 text-[1.05rem] text-title sm:col-span-2">
-                <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-badge text-primary-2"><Icon name="shield" size={17} /></span>
-                Tu consentimiento
-              </h2>
-              <div className="sm:col-span-2">
-                <label
-                  className={`flex cursor-pointer items-start gap-3 rounded-input border p-3.5 text-sm leading-relaxed text-ink transition-colors ${
-                    values.consent ? 'border-focus bg-notice' : 'border-input-line bg-card hover:border-focus'
-                  }`}
-                >
+                <div className="mt-2 sm:col-span-2">
+                  <h2 className="mb-3 flex items-center gap-2.5 text-[1.02rem] text-title">
+                  <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-badge text-primary-2"><Icon name="user" size={17} /></span>
+                  Tus datos
+                </h2>
+                </div>
+                <div>
+                  <label htmlFor="apply-dni" className={LABEL}>
+                    Número de DNI
+                  </label>
                   <input
-                    type="checkbox"
-                    {...field('consent')}
-                    checked={values.consent}
-                    onChange={(e) => {
-                      set('consent', e.target.checked);
-                      blur('consent');
-                    }}
-                    className="mt-0.5 size-5 flex-none cursor-pointer accent-primary-2"
+                    className="field"
+                    {...field('dni')}
+                    value={values.dni}
+                    onChange={(e) => set('dni', e.target.value.replace(/\D/g, '').slice(0, 8))}
+                    inputMode="numeric"
+                    autoComplete="off"
+                    maxLength={8}
+                    placeholder="8 dígitos"
                   />
-                  <span>
-                    Acepto el tratamiento de mis datos personales para la preselección de personal y su envío a proveedores en el extranjero (OpenAI, Notion,
-                    Google y n8n), según la{' '}
-                    <a className="font-semibold text-primary-2 underline" href="#privacidad" target="_blank" rel="noopener noreferrer">
-                      Política de privacidad<span className="sr-only"> (se abre en una pestaña nueva)</span>
-                    </a>{' '}
-                    ({POLICY_VERSION}).
-                  </span>
-                </label>
-                {error('consent')}
+                  {error('dni')}
+                </div>
+                <div>
+                  <label htmlFor="apply-telefono" className={LABEL}>
+                    Teléfono
+                  </label>
+                  <input
+                    className="field"
+                    {...field('telefono')}
+                    value={values.telefono}
+                    onChange={(e) => set('telefono', e.target.value)}
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    placeholder="987654321"
+                  />
+                  {error('telefono')}
+                </div>
+                <div>
+                  <label htmlFor="apply-nombre" className={LABEL}>
+                    Nombre completo
+                  </label>
+                  <input
+                    className="field"
+                    {...field('nombre')}
+                    value={values.nombre}
+                    onChange={(e) => set('nombre', e.target.value)}
+                    autoComplete="name"
+                    placeholder="Como figura en tu DNI"
+                  />
+                  {error('nombre')}
+                </div>
+                <div>
+                  <label htmlFor="apply-correo" className={LABEL}>
+                    Correo electrónico
+                  </label>
+                  <input
+                    className="field"
+                    {...field('correo')}
+                    value={values.correo}
+                    onChange={(e) => set('correo', e.target.value)}
+                    type="email"
+                    autoComplete="email"
+                    placeholder="nombre@correo.com"
+                  />
+                  {error('correo')}
+                </div>
               </div>
 
-              <div className="sm:col-span-2">
-                <label
-                  className={`flex cursor-pointer items-start gap-3 rounded-input border p-3.5 text-sm leading-relaxed text-ink transition-colors ${
-                    values.consentEmpresa ? 'border-focus bg-notice' : 'border-input-line bg-card hover:border-focus'
-                  }`}
-                >
+              <div className="grid content-start gap-3.5">
+                <div>
+                  <h2 className="mb-3 flex items-center gap-2.5 text-[1.02rem] text-title">
+                  <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-badge text-primary-2"><Icon name="file" size={17} /></span>
+                  Tu CV
+                </h2>
+                  <label htmlFor="apply-cv" className={LABEL}>
+                    Tu CV (PDF, máximo {MAX_CV_MB} MB)
+                  </label>
                   <input
-                    type="checkbox"
-                    {...field('consentEmpresa')}
-                    checked={values.consentEmpresa}
-                    onChange={(e) => {
-                      set('consentEmpresa', e.target.checked);
-                      blur('consentEmpresa');
-                    }}
-                    className="mt-0.5 size-5 flex-none cursor-pointer accent-primary-2"
+                    {...field('cv')}
+                    type="file"
+                    accept="application/pdf,.pdf"
+                    onChange={onFile}
+                    className="field cursor-pointer border-dashed py-2 file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-primary file:px-4 file:py-1.5 file:text-sm file:font-semibold file:text-on-primary"
                   />
-                  <span>
-                    Autorizo que mi postulación (datos de contacto, CV y resultado de la preselección) se entregue a la empresa que publicó esta convocatoria, para
-                    su proceso de selección. Solo ella la verá.
-                  </span>
-                </label>
-                {error('consentEmpresa')}
+                  {values.cv && !errors.cv && (
+                    <p className="mt-1 text-sm text-muted">
+                      {values.cv.name} · {formatSize(values.cv.size)}
+                    </p>
+                  )}
+                  {error('cv')}
+                </div>
+
+                {/* Campo trampa anti-spam: oculto para personas y lectores de pantalla. */}
+                <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+                  <label>
+                    No rellenar
+                    <input tabIndex={-1} autoComplete="off" value={values.website} onChange={(e) => set('website', e.target.value)} />
+                  </label>
+                </div>
+
+                <div className="mt-2">
+                  <h2 className="mb-3 flex items-center gap-2.5 text-[1.02rem] text-title">
+                  <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-badge text-primary-2"><Icon name="shield" size={17} /></span>
+                  Tu consentimiento
+                </h2>
+                </div>
+                <div>
+                  <label
+                    className={`flex cursor-pointer items-start gap-3 rounded-input border p-3 text-[0.82rem] leading-snug text-ink transition-colors ${
+                      values.consent ? 'border-focus bg-notice' : 'border-input-line bg-card hover:border-focus'
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      {...field('consent')}
+                      checked={values.consent}
+                      onChange={(e) => {
+                        set('consent', e.target.checked);
+                        blur('consent');
+                      }}
+                      className="mt-0.5 size-5 flex-none cursor-pointer accent-primary-2"
+                    />
+                    <span>
+                      Acepto el tratamiento de mis datos personales para la preselección de personal y su envío a proveedores en el extranjero (OpenAI, Notion,
+                      Google y n8n), según la{' '}
+                      <a className="font-semibold text-primary-2 underline" href="#privacidad" target="_blank" rel="noopener noreferrer">
+                        Política de privacidad<span className="sr-only"> (se abre en una pestaña nueva)</span>
+                      </a>{' '}
+                      ({POLICY_VERSION}).
+                    </span>
+                  </label>
+                  {error('consent')}
+                </div>
+                <div>
+                  <label
+                    className={`flex cursor-pointer items-start gap-3 rounded-input border p-3 text-[0.82rem] leading-snug text-ink transition-colors ${
+                      values.consentEmpresa ? 'border-focus bg-notice' : 'border-input-line bg-card hover:border-focus'
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      {...field('consentEmpresa')}
+                      checked={values.consentEmpresa}
+                      onChange={(e) => {
+                        set('consentEmpresa', e.target.checked);
+                        blur('consentEmpresa');
+                      }}
+                      className="mt-0.5 size-5 flex-none cursor-pointer accent-primary-2"
+                    />
+                    <span>
+                      Autorizo que mi postulación (datos de contacto, CV y resultado de la preselección) se entregue a la empresa que publicó esta convocatoria, para
+                      su proceso de selección. Solo ella la verá.
+                    </span>
+                  </label>
+                  {error('consentEmpresa')}
+                </div>
               </div>
             </div>
 
-            <div className="mt-8 flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-6 flex flex-col items-stretch gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-sm text-muted">{sending ? 'Enviando… analizar tu CV puede tardar unos segundos.' : 'Revisaremos tu postulación y te escribiremos al correo indicado.'}</p>
               <button type="submit" className="btn btn-primary min-h-12 sm:min-w-56" disabled={sending}>
                 {sending ? 'Enviando…' : 'Enviar postulación'}
