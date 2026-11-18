@@ -27,7 +27,7 @@ import { paginate } from './lib/paginate';
 
 const PAGE_SIZE = 6;
 
-const LAYOUT = 'mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]';
+const LAYOUT = 'mt-6 grid grid-cols-1 items-start gap-6 lg:gap-8 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]';
 const CHIP =
   'inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-glass-line bg-glass px-3.5 text-xs font-medium text-onbg transition-colors duration-200 hover:bg-glass-line';
 
@@ -100,15 +100,8 @@ export default function App() {
       </a>
       <Header />
       <main tabIndex={-1} hidden={route !== 'home'}>
-        <Hero status={status} count={items.length} />
-
-        <section id="convocatorias" className="pt-6 pb-20" aria-labelledby="conv-title">
-          <div className="page-wrap">
-            <h2 id="conv-title" className="mb-5 text-[clamp(1.5rem,3vw,2rem)] text-onbg">
-              Convocatorias abiertas
-            </h2>
-
-            <SearchBar
+        <Hero status={status} count={items.length}>
+          <SearchBar
               query={query}
               onQuery={setQuery}
               estado={estado}
@@ -118,6 +111,14 @@ export default function App() {
               loading={status === 'loading'}
               disabled={status === 'error' || status === 'empty'}
             />
+        </Hero>
+
+        <section id="convocatorias" className="pt-6 pb-20" aria-labelledby="conv-title">
+          <div className="page-wrap">
+            <h2 id="conv-title" className="text-[clamp(1.5rem,3vw,2rem)] text-onbg">
+              Convocatorias abiertas
+            </h2>
+
 
             <p className="sr-only" aria-live="polite">
               {liveMessage}
@@ -208,7 +209,7 @@ export default function App() {
                 ) : (
                   <div className={LAYOUT.replace('mt-5', 'mt-3')}>
                     <div className="min-w-0">
-                    <ul className="grid list-none gap-3 p-0" aria-label="Listado de convocatorias">
+                    <ul className="grid grid-cols-[minmax(0,1fr)] list-none gap-3 p-0" aria-label="Listado de convocatorias">
                       {pagina.items.map((c, i) => (
                         <OfferListItem
                           key={c.key}

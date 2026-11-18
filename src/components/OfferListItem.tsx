@@ -15,7 +15,7 @@ interface Props {
 export function OfferListItem({ convocatoria: c, selected, query, onSelect, index = 0 }: Props) {
   const activa = c.estado.trim().toLowerCase() === 'activa';
   return (
-    <li className="animate-rise" style={{ animationDelay: `${Math.min(index, 8) * 45}ms` }}>
+    <li className="min-w-0 animate-rise" style={{ animationDelay: `${Math.min(index, 8) * 45}ms` }}>
       <button
         type="button"
         onClick={onSelect}
